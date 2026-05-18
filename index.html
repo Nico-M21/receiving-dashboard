@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receiving Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F4F1;
+    --surface: #FFFFFF;
+    --surface-2: #EEECEA;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1917;
+    --text-2: #6B6965;
+    --text-3: #9E9B97;
+    --blue: #1A5FA8;
+    --blue-bg: #E6F0FB;
+    --blue-text: #1A5FA8;
+    --amber: #B87316;
+    --amber-bg: #FDF0D5;
+    --amber-text: #7A4D0E;
+    --red: #C13030;
+    --red-bg: #FCEAEA;
+    --red-text: #8B2020;
+    --green: #2E7D45;
+    --green-bg: #E8F5EE;
+    --green-text: #1A5A2E;
+    --purple: #5E40C8;
+    --purple-bg: #EEEBFB;
+    --purple-text: #3D2990;
+    --orange: #C05A10;
+    --orange-bg: #FEF0E6;
+    --orange-border: #F4A96A;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px;
+    --radius-lg: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body.dark {
+    --bg: #141413;
+    --surface: #1E1E1C;
+    --surface-2: #2A2A27;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --text: #F0EDE8;
+    --text-2: #A09D98;
+    --text-3: #6B6865;
+    --blue: #4A9EE8;
+    --blue-bg: #1A2E42;
+    --blue-text: #7DC0F5;
+    --amber: #E09A30;
+    --amber-bg: #2E2210;
+    --amber-text: #F0B85A;
+    --red: #E05555;
+    --red-bg: #2E1515;
+    --red-text: #F08080;
+    --green: #4CAF72;
+    --green-bg: #122A1C;
+    --green-text: #7DD9A0;
+    --purple: #9B7EE8;
+    --purple-bg: #1E1535;
+    --purple-text: #C4AEFF;
+    --orange: #E08040;
+    --orange-bg: #2A1A0A;
+    --orange-border: #8A5020;
+    --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  body.dark tbody tr.main-row:hover td { background: #252523; }
+  body.dark .notes-inner { background: #252523; }
+  body.dark .rpt-timeline-card { background: var(--surface); }
+  body.dark .rpt-bar-track { background: var(--surface-2); }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+  /* Header */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; height: 56px; display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark { width: 32px; height: 32px; background: var(--text); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-mark svg { width: 18px; height: 18px; fill: white; }
+  .header-title { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+  .header-sub { font-size: 12px; color: var(--text-3); font-family: var(--mono); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .date-chip { font-family: var(--mono); font-size: 11px; color: var(--text-2); background: var(--surface-2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+  /* Main */
+  main { max-width: 1500px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+  /* Metrics */
+  .metrics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 580px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .metric-card.blue::before  { background: var(--blue); }
+  .metric-card.amber::before { background: var(--amber); }
+  .metric-card.red::before   { background: var(--red); }
+  .metric-card.green::before { background: var(--green); }
+  .metric-card.purple::before{ background: var(--purple); }
+  .metric-label { font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-val { font-size: 32px; font-weight: 300; font-family: var(--mono); letter-spacing: -0.02em; }
+  .metric-val.blue   { color: var(--blue); }
+  .metric-val.amber  { color: var(--amber); }
+  .metric-val.red    { color: var(--red); }
+  .metric-val.green  { color: var(--green); }
+  .metric-val.purple { color: var(--purple); }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-3); pointer-events: none; }
+  .search-wrap input { width: 100%; padding: 0 10px 0 32px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 13px; color: var(--text); }
+  .search-wrap input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,95,168,0.12); }
+  .search-wrap input::placeholder { color: var(--text-3); }
+  select { height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 13px; color: var(--text); cursor: pointer; }
+  select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,95,168,0.12); }
+  .btn-primary { height: 36px; padding: 0 16px; background: var(--text); color: white; border: none; border-radius: var(--radius); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn-primary:hover { background: #333; }
+  .btn-primary svg { width: 14px; height: 14px; }
+
+  /* Tabs */
+  .tabs-row { display: flex; gap: 2px; margin-bottom: 1rem; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 14px; font-family: var(--font); font-size: 13px; font-weight: 400; color: var(--text-2); cursor: pointer; white-space: nowrap; margin-bottom: -1px; transition: color 0.15s; }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+  .tab-count { display: inline-block; background: var(--surface-2); color: var(--text-2); font-size: 11px; font-family: var(--mono); border-radius: 20px; padding: 1px 7px; margin-left: 5px; }
+  .tab-btn.active .tab-count { background: var(--blue-bg); color: var(--blue-text); }
+
+  /* Table */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 1.5rem; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; font-size: 13px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.main-row:hover td { background: #FAFAF8; }
+
+  /* Priority star */
+  .star-btn { background: none; border: none; cursor: pointer; padding: 2px 2px; font-size: 17px; line-height: 1; color: #D0CCC6; transition: color 0.1s, transform 0.12s; display: block; }
+  .star-btn:hover { color: var(--amber); transform: scale(1.2); }
+  .star-btn.starred { color: #D4930A; }
+
+  /* Priority row left accent */
+  tr.priority-row td:first-child { border-left: 3px solid #D4930A; padding-left: 9px; }
+
+  /* Stale unverified */
+  tr.stale-row td { background: var(--orange-bg) !important; }
+  tr.stale-row.main-row:hover td { background: #fde8d4 !important; }
+  .stale-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); border-radius: 20px; font-size: 11px; font-weight: 600; padding: 2px 8px; white-space: nowrap; margin-left: 6px; vertical-align: middle; }
+
+  /* Badges */
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .badge-incoming   { background: var(--blue-bg);   color: var(--blue-text); }
+  .badge-unverified { background: var(--amber-bg);  color: var(--amber-text); }
+  .badge-verified   { background: var(--red-bg);    color: var(--red-text); }
+  .badge-complete   { background: var(--green-bg);  color: var(--green-text); }
+  .badge-po         { background: var(--surface-2); color: var(--text-2); }
+  .badge-return     { background: var(--purple-bg); color: var(--purple-text); }
+  .badge-pipe       { background: var(--green-bg);  color: var(--green-text); }
+  .badge-pallets    { background: var(--blue-bg);   color: var(--blue-text); }
+
+
+
+  .po-num { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .date-val { font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+  .overdue { color: var(--red); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+
+  /* Notes toggle */
+  .notes-toggle { background: none; border: 1px solid transparent; cursor: pointer; padding: 3px 8px; font-size: 12px; color: var(--text-3); border-radius: var(--radius); transition: all 0.12s; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font); white-space: nowrap; }
+  .notes-toggle:hover { border-color: var(--border-strong); background: var(--surface-2); color: var(--text-2); }
+  .notes-toggle.has-notes { color: var(--blue); border-color: rgba(26,95,168,0.25); background: var(--blue-bg); }
+  .notes-toggle.has-notes:hover { background: #d6e8f8; }
+  .notes-toggle svg { width: 11px; height: 11px; transition: transform 0.18s; flex-shrink: 0; }
+  .notes-toggle.open svg { transform: rotate(180deg); }
+
+  .notes-expand-row td { padding: 0 !important; border-bottom: 1px solid var(--border) !important; }
+  .notes-expand-row.hidden { display: none; }
+  .notes-inner { padding: 10px 14px 12px 50px; background: #F7F6F3; border-top: 1px dashed var(--border-strong); }
+  tr.stale-row + .notes-expand-row .notes-inner,
+  tr.stale-row ~ .notes-expand-row .notes-inner { background: #fdeede; }
+  .notes-edit-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .notes-textarea { width: 100%; min-height: 68px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font); font-size: 13px; color: var(--text); background: var(--surface); resize: vertical; line-height: 1.55; transition: border-color 0.12s, box-shadow 0.12s; }
+  .notes-textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,95,168,0.10); }
+  .notes-edit-actions { display: flex; gap: 7px; align-items: center; }
+  .btn-notes-save { height: 28px; padding: 0 12px; background: var(--text); color: white; border: none; border-radius: var(--radius); font-family: var(--font); font-size: 12px; font-weight: 500; cursor: pointer; transition: background 0.12s; }
+  .btn-notes-save:hover { background: #333; }
+  .btn-notes-cancel { height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: none; font-family: var(--font); font-size: 12px; color: var(--text-2); cursor: pointer; }
+  .btn-notes-cancel:hover { background: var(--surface-2); }
+  .notes-saved-hint { font-size: 11px; color: var(--green); font-weight: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .notes-saved-hint.show { opacity: 1; }
+
+  /* Action buttons */
+  .actions-cell { display: flex; gap: 5px; align-items: center; }
+  .btn-action { height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 12px; color: var(--text-2); cursor: pointer; white-space: nowrap; transition: all 0.12s; }
+  .btn-action:hover { background: var(--surface-2); color: var(--text); }
+  .btn-advance { border-color: rgba(26,95,168,0.35); color: var(--blue); }
+  .btn-advance:hover { background: var(--blue-bg); border-color: var(--blue); }
+  .btn-complete-done { border-color: rgba(46,125,69,0.3); color: var(--green); opacity: 0.55; cursor: default; }
+  .btn-delete { border-color: rgba(193,48,48,0.3); color: var(--red-text); }
+  .btn-delete:hover { background: var(--red-bg); border-color: var(--red); }
+
+  /* Empty */
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-3); font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.4; }
+
+  /* Completed section divider */
+  .section-divider { display: flex; align-items: center; gap: 12px; margin: 0.25rem 0 1rem; }
+  .section-divider-btn { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--text-2); padding: 6px 10px; border-radius: var(--radius); transition: background 0.12s, color 0.12s; }
+  .section-divider-btn:hover { background: var(--surface-2); color: var(--text); }
+  .section-divider-btn svg { width: 14px; height: 14px; transition: transform 0.18s; flex-shrink: 0; }
+  .section-divider-btn.open svg { transform: rotate(90deg); }
+  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .complete-count-chip { background: var(--green-bg); color: var(--green-text); font-size: 11px; font-family: var(--mono); border-radius: 20px; padding: 2px 8px; }
+  .completed-section { display: none; }
+  .completed-section.open { display: block; }
+  #todo-completed-list.open { display: flex; }
+  #refill-completed-list.open { display: flex; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modal-in 0.18s ease; }
+  @keyframes modal-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-size: 15px; font-weight: 600; }
+  .modal-close { width: 28px; height: 28px; border: none; background: none; cursor: pointer; border-radius: var(--radius); color: var(--text-3); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--surface-2); color: var(--text); }
+  .modal-body { padding: 18px 20px; }
+  .modal-footer { padding: 12px 20px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 13px; color: var(--text); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,95,168,0.12); }
+  .form-group textarea { height: 80px; resize: vertical; padding: 8px 10px; }
+  .btn-cancel { height: 36px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: none; font-family: var(--font); font-size: 13px; color: var(--text-2); cursor: pointer; }
+  .btn-cancel:hover { background: var(--surface-2); }
+
+  /* Toast */
+  .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--text); color: white; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); animation: toast-in 0.2s ease; max-width: 320px; display: flex; align-items: center; gap: 10px; }
+  .toast-undo { background: none; border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius); padding: 2px 10px; font-size: 12px; font-weight: 500; color: white; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
+  .toast-undo:hover { background: rgba(255,255,255,0.15); }
+  @keyframes toast-in { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Checkboxes in completed table */
+  .row-checkbox { width: 15px; height: 15px; cursor: pointer; accent-color: var(--blue); }
+  tr.selected-row td { background: var(--blue-bg) !important; }
+
+  /* Bulk action bar */
+  .bulk-bar { display: none; align-items: center; gap: 10px; padding: 8px 14px; background: var(--blue-bg); border: 1px solid rgba(26,95,168,0.2); border-radius: var(--radius); margin-bottom: 10px; font-size: 13px; color: var(--blue-text); }
+  .bulk-bar.visible { display: flex; }
+  .bulk-bar-label { flex: 1; font-weight: 500; }
+  .btn-bulk-delete { height: 30px; padding: 0 12px; background: var(--red); color: white; border: none; border-radius: var(--radius); font-family: var(--font); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .btn-bulk-delete:hover { background: var(--red-text); }
+  .btn-bulk-cancel { height: 30px; padding: 0 10px; border: 1px solid rgba(26,95,168,0.3); border-radius: var(--radius); background: none; font-family: var(--font); font-size: 12px; color: var(--blue); cursor: pointer; }
+  .btn-bulk-cancel:hover { background: #d6e8f8; }
+
+  /* Completed section toolbar */
+  .complete-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .btn-clear-all { height: 30px; padding: 0 12px; border: 1px solid rgba(193,48,48,0.35); border-radius: var(--radius); background: none; font-family: var(--font); font-size: 12px; color: var(--red-text); cursor: pointer; }
+  .btn-clear-all:hover { background: var(--red-bg); border-color: var(--red); }
+  .sort-label { font-size: 12px; color: var(--text-3); }
+  .sort-select { height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 12px; color: var(--text-2); cursor: pointer; }
+
+  /* Reports preset range buttons */
+  .rpt-preset { height: 30px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-family: var(--font); font-size: 12px; color: var(--text-2); cursor: pointer; transition: all 0.12s; }
+  .rpt-preset:hover { background: var(--surface-2); color: var(--text); }
+  .rpt-preset.active { background: var(--text); color: white; border-color: var(--text); }
+
+  @media (max-width: 700px) { main { padding: 1rem; } header { padding: 0 1rem; } .form-row { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    /* ── Header ── */
+    header { padding: 0 12px; height: auto; min-height: 52px; flex-wrap: wrap; gap: 6px; }
+    .header-left { gap: 8px; }
+    .header-title { font-size: 14px; }
+    .header-sub { display: none; }
+    .header-right { gap: 4px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #btn-refresh, #btn-darkmode, #btn-ideas { display: none; }
+    .btn-nav { font-size: 12px; padding: 5px 7px; white-space: nowrap; }
+    .sync-chip { display: none; }
+    .date-chip { display: none; }
+
+    /* ── Layout ── */
+    main { padding: 12px 12px 3rem; }
+    #home-view, #returns-view, #refill-view, #todo-view, #reports-view { padding: 12px 12px 3rem; }
+
+    /* ── Metrics ── */
+    .metrics-grid { grid-template-columns: repeat(2,1fr) !important; gap: 8px; }
+    .metric-card { padding: 10px 12px; }
+    .metric-val { font-size: 24px; }
+
+    /* ── Toolbar ── */
+    .toolbar { gap: 8px; }
+    .search-wrap { max-width: 100%; }
+    .btn-primary { width: 100%; justify-content: center; }
+
+    /* ── Tabs ── */
+    .tabs-row { overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 0; }
+    .tab-btn { font-size: 12px; padding: 7px 10px; white-space: nowrap; }
+
+    /* ── Tables → hide, cards take over ── */
+    .table-card.po-table-wrap { display: none; }
+    .table-card.ret-table-wrap { display: none; }
+
+    /* ── Modal ── */
+    .modal { max-width: 100%; margin: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 95vh; position: fixed; bottom: 0; left: 0; right: 0; }
+    .modal-overlay { align-items: flex-end; }
+    .form-row { grid-template-columns: 1fr; }
+
+    /* ── Reports ── */
+    .rpt-summary-grid { grid-template-columns: repeat(2,1fr) !important; }
+    #rpt-bar-chart { overflow-x: auto; }
+    .rpt-bar-row { min-width: 0; }
+
+    /* ── Home dashboard grid ── */
+    #home-view > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+
+    /* ── Refill form ── */
+    #refill-item, #refill-location, #refill-notes { min-width: 0; }
+
+    /* ── Todo ── */
+    #todo-view { max-width: 100%; }
+  }
+
+  /* ── Mobile PO cards ── */
+  .po-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px 16px; margin-bottom:10px; box-shadow:var(--shadow); }
+  .po-card.stale-card { border-color:var(--orange-border); background:var(--orange-bg); }
+  .po-card.priority-card { border-left:3px solid #D4930A; }
+  .po-card-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .po-card-po { font-family:var(--mono); font-size:14px; font-weight:600; color:var(--text); flex:1; }
+  .po-card-meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:12px; color:var(--text-2); }
+  .po-card-meta span { display:flex; align-items:center; gap:3px; }
+  .po-card-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .po-card-actions button { flex:1; min-width:0; height:40px; font-size:13px; font-weight:500; border-radius:var(--radius); cursor:pointer; font-family:var(--font); border:1px solid var(--border-strong); background:var(--surface); color:var(--text); }
+  .po-card-actions .btn-advance-card { background:var(--text); color:white; border-color:var(--text); }
+  .po-card-notes { margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong); font-size:12px; color:var(--text-2); line-height:1.5; }
+  @media (min-width: 701px) { .po-cards-wrap { display:none; } .ret-cards-wrap { display:none; } }
+  @media (max-width: 700px) { .po-cards-wrap { display:block; } .ret-cards-wrap { display:block; } }
+
+  /* Nav buttons */
+  .btn-nav { background: none; border: none; font-family: var(--font); font-size: 13px; color: var(--text-2); cursor: pointer; padding: 6px 10px; border-radius: var(--radius); transition: background 0.12s, color 0.12s; }
+  .btn-nav:hover { background: var(--surface-2); color: var(--text); }
+  .btn-nav.active { color: var(--blue); font-weight: 600; }
+
+  /* Sync status chip */
+  .sync-chip { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; transition: background 0.3s; }
+  .sync-dot.ok     { background: var(--green); }
+  .sync-dot.err    { background: var(--red); }
+  .sync-dot.syncing{ background: var(--amber); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* Reports summary grid */
+  .rpt-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .rpt-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow); }
+  .rpt-card-label { font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .rpt-card-val { font-size: 28px; font-weight: 300; font-family: var(--mono); letter-spacing: -0.02em; color: var(--text); }
+  .rpt-card-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  /* Bar chart */
+  .rpt-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .rpt-bar-label { font-size: 12px; color: var(--text-2); width: 160px; flex-shrink: 0; text-align: right; }
+  .rpt-bar-track { flex: 1; background: var(--surface-2); border-radius: 20px; height: 22px; overflow: hidden; position: relative; }
+  .rpt-bar-fill { height: 100%; border-radius: 20px; transition: width 0.5s ease; display: flex; align-items: center; padding-left: 10px; }
+  .rpt-bar-fill span { font-size: 11px; font-weight: 600; font-family: var(--mono); color: white; white-space: nowrap; }
+  .rpt-bar-fill.c-incoming  { background: var(--blue); }
+  .rpt-bar-fill.c-unverified{ background: var(--amber); }
+  .rpt-bar-fill.c-verified  { background: var(--red); }
+  .rpt-no-data { color: var(--text-3); font-size: 13px; font-style: italic; padding: 1rem 0; }
+
+  /* Vendor table */
+  #rpt-vendor-table th { padding: 8px 16px; }
+  #rpt-vendor-table td { padding: 9px 16px; font-size: 13px; }
+  .rpt-days { font-family: var(--mono); font-size: 12px; }
+
+  /* Timeline cards */
+  .rpt-timeline-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); margin-bottom: 12px; padding: 16px 20px; }
+  .rpt-tl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .rpt-tl-po { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+  .rpt-tl-meta { font-size: 12px; color: var(--text-3); }
+  .rpt-tl-total { font-size: 12px; font-weight: 500; color: var(--text-2); background: var(--surface-2); padding: 3px 10px; border-radius: 20px; font-family: var(--mono); }
+  .rpt-tl-stages { display: flex; gap: 0; align-items: stretch; }
+  .rpt-tl-stage { flex: 1; min-width: 0; }
+  .rpt-tl-stage-bar { height: 8px; border-radius: 0; }
+  .rpt-tl-stage:first-child .rpt-tl-stage-bar { border-radius: 4px 0 0 4px; }
+  .rpt-tl-stage:last-child .rpt-tl-stage-bar { border-radius: 0 4px 4px 0; }
+  .rpt-tl-stage-info { padding: 6px 4px 0; }
+  .rpt-tl-stage-name { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .rpt-tl-stage-days { font-size: 13px; font-weight: 500; font-family: var(--mono); color: var(--text); }
+  .rpt-tl-stage-date { font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+  .s-incoming   { background: var(--blue); }
+  .s-unverified { background: var(--amber); }
+  .s-verified   { background: var(--red); }
+  /* In-progress stage (active records) */
+  .rpt-tl-stage-bar.s-active { background: repeating-linear-gradient(90deg, var(--surface-2) 0px, var(--surface-2) 6px, var(--border-strong) 6px, var(--border-strong) 7px); }
+
+  /* Active row timeline inline */
+  .inline-timeline { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+  .inline-tl-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 8px; }
+  /* Sortable column headers */
+  th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+  th.sortable:hover { color: var(--text-2); }
+  th.sortable .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.3; font-style: normal; font-size: 10px; }
+  th.sortable.sort-asc .sort-icon,
+  th.sortable.sort-desc .sort-icon { opacity: 1; color: var(--blue); }
+  #header-logo { display: block; filter: invert(1); }
+  body.dark #header-logo { filter: none; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-mark"><img id="header-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AABKUElEQVR4nO3deXicV3k+/vs5o5Es71YWOyYhji0sjUYzlmbiGGfDgYQUSAiBui0krKW0BQotdKHt9/uFFpoCBdoGChR+0AKhLZg9rCEBQ+I620jWjEaLURyH2NktJ14lzcx5fn9IDrIj27I1ep93Zu7PdfkicYzOLcvWud9z3ve8ABEREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREZElsQ5ANFPnrl/fuOTAgTmFSGQRVOvhIwsAIOK9804WHfvrBToPiNQHn5TCSsSPesWhY3/eK54WEQUAuNJ+iIxFS6Vn9s6fP7Jr69bDgQclKiMWADLX3LxuYWRu6RzRUpOoawJ8k8AtgdMmr9IEaJMATQCWAFgowBwFFgGoB7DANj3VuH1QjIlgnwIjAPYBOqyQvYAMO9FheBkGdFjFDStKe1UiwxhteGRwcMt+6/BU21gAaFa1dHYul4KugJNznHfPU9HnAVgO6LkCWabAeQDmWeckMnBQgIcheFSBXVA8Kiq7vfO74fVRjcrOwe7uR6xDUvViAaAZSyQSS7yrj5e8tglkJaArAawEsBq8QieaiVEBdiuwQ4AdCt2hIn1eI/nlZ8z79ebNm4vWAalysQDQtLW3rz2vJJpQaFKAJKAJjE/y3E8nCt4YgO0CzSqQFSA7JqXcUDa7yzoYVQYWAJqKiyUvbAP0haK6RoEEgCTG9+CJKNR0GEBW4XKivkci/u6+np5+AN46GYULCwChpeWSBXVzRtZ47y+ByKVQvRiQJutcRFQ2+0U0q+ruUtEtGKv734GBe/dYhyJbLAA1qL193VKPwlUquALAegCt4J8FolriAemH+q0q7uf1Urg9m80+YR2KgsVv+jVgw4YNdU/u3f9C73ENoFcCSIFfeyKaRIAdAG73gu+P7Fv40507N49YZ6LZxUmgSsU6Ol6gxcgrHfQqFVwOoNE6ExFVjEMK/BLQn0a8fC+f7xqyDkTlxwJQRVYn1q6MiL9W4DeqyiXWeYioavSJYJNX3DqQ68pYh6HyYAGocG1r1sShkY2q2AigzToPEVU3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" style="width:28px;height:28px;object-fit:contain;"></div>
+    <div>
+      <div class="header-title">Receiving Dashboard</div>
+      <div class="header-sub">6850 All-Tex Houston</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date-chip" id="date-chip"></div>
+    <div class="sync-chip" id="sync-chip" title="Database sync status">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span id="sync-label">Connecting…</span>
+    </div>
+    <button class="btn-nav" id="btn-refresh" onclick="loadFromDB(true)" title="Refresh data">↻</button>
+    <button class="btn-nav" id="btn-darkmode" onclick="toggleDarkMode()" title="Toggle dark mode">☀</button>
+    <button class="btn-nav" id="btn-ideas" onclick="toggleIdeas()" title="Team ideas & suggestions">💡</button>
+    <button class="btn-nav active" id="nav-home" onclick="showView('home')">Dashboard</button>
+    <button class="btn-nav" id="nav-dashboard" onclick="showView('dashboard')">POs</button>
+    <button class="btn-nav" id="nav-returns" onclick="showView('returns')">Returns</button>
+    <button class="btn-nav" id="nav-todo" onclick="showView('todo')">To-do List</button>
+    <button class="btn-nav" id="nav-refill" onclick="showView('refill')">Refill</button>
+    <button class="btn-nav" id="nav-reports" onclick="showView('reports')">Reports</button>
+  </div>
+</header>
+
+<div id="offline-banner" style="display:none; background:var(--amber-bg); border-bottom:1px solid var(--amber-bg); padding:8px 2rem; font-size:13px; color:var(--amber-text); text-align:center;">
+  ⚠ Unable to reach the database — showing last loaded data. Changes will not be saved until connection is restored.
+</div>
+
+<!-- Home Overview View -->
+<div id="home-view" style="max-width:1500px; margin:0 auto; padding:1.5rem 2rem 3rem;">
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.25rem;">
+
+    <!-- Incoming POs -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Incoming</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('dashboard')">View all →</button>
+      </div>
+      <div id="dash-incoming" style="padding:4px 0;"></div>
+    </div>
+
+    <!-- Need to Verify -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Need to verify</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('dashboard')">View all →</button>
+      </div>
+      <div id="dash-verify" style="padding:4px 0;"></div>
+    </div>
+
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.25rem;">
+
+    <!-- Need to Put Away -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Need to put away</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('dashboard')">View all →</button>
+      </div>
+      <div id="dash-putaway" style="padding:4px 0;"></div>
+    </div>
+
+    <!-- Returns -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Returns</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('returns')">View all →</button>
+      </div>
+      <div id="dash-returns" style="padding:4px 0;"></div>
+    </div>
+
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+
+    <!-- Refill requests -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Refill needed</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('refill')">View all →</button>
+      </div>
+      <div id="dash-refill" style="padding:4px 0;"></div>
+    </div>
+
+    <!-- To-dos -->
+    <div class="table-card" style="padding:0; overflow:hidden;">
+      <div style="padding:12px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">To-do — due within 7 days</span>
+        <button class="btn-nav" style="font-size:12px; padding:3px 8px;" onclick="showView('todo')">View all →</button>
+      </div>
+      <div id="dash-todos" style="padding:4px 0;"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<main style="display:none;">
+  <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="metric-card blue"><div class="metric-label">Incoming POs</div><div class="metric-val blue" id="m-incoming">0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Unverified</div><div class="metric-val amber" id="m-unverified">0</div></div>
+    <div class="metric-card red"><div class="metric-label">Verified / not put away</div><div class="metric-val red" id="m-verified">0</div></div>
+    <div class="metric-card green"><div class="metric-label">Complete</div><div class="metric-val green" id="m-complete">0</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Search PO #, vendor, carrier…" oninput="render()">
+    </div>
+    <select id="filter-type" onchange="render()">
+      <option value="">All types</option>
+      <option value="PO">POs</option>
+      <option value="Transfer">Transfers</option>
+    </select>
+    <select id="filter-status" onchange="render()">
+      <option value="">All statuses</option>
+      <option value="Incoming">Incoming</option>
+      <option value="Unverified">Unverified</option>
+      <option value="Verified">Verified / not put away</option>
+    </select>
+    <div style="flex:1;"></div>
+    <button class="btn-primary" onclick="openModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add entry
+    </button>
+  </div>
+
+  <div class="tabs-row">
+    <button class="tab-btn active" data-tab="all" onclick="setTab(this)">All active <span class="tab-count" id="tc-all">0</span></button>
+    <button class="tab-btn" data-tab="Incoming" onclick="setTab(this)">Incoming <span class="tab-count" id="tc-incoming">0</span></button>
+    <button class="tab-btn" data-tab="Unverified" onclick="setTab(this)">Unverified <span class="tab-count" id="tc-unverified">0</span></button>
+    <button class="tab-btn" data-tab="Verified" onclick="setTab(this)">Verified / not put away <span class="tab-count" id="tc-verified">0</span></button>
+  </div>
+
+  <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:10px;">
+    <span class="sort-label" style="color:var(--text-3); font-size:11px;">Click a column header to sort</span>
+  </div>
+
+  <!-- Active records table (desktop) -->
+  <div class="table-card po-table-wrap">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="active-thead">
+            <th style="width:36px;" title="Priority"></th>
+            <th class="sortable" onclick="sortByCol('active','po')">PO / Ref # <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','type')">Type <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','material')">Material <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','vendor')">Vendor / Origin <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','carrier')">Carrier <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','expected')">Expected <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','arrived')">Arrived <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','items')">Items <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('active','status')">Status <i class="sort-icon">↕</i></th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Active records cards (mobile) -->
+  <div class="po-cards-wrap" id="po-cards-wrap"></div>
+
+  <!-- Completed section -->
+  <div class="section-divider">
+    <button class="section-divider-btn" id="complete-toggle" onclick="toggleComplete()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Completed
+      <span class="complete-count-chip" id="tc-complete">0</span>
+    </button>
+    <div class="section-divider-line"></div>
+  </div>
+
+  <div class="completed-section" id="completed-section">
+    <div class="bulk-bar" id="bulk-bar">
+      <span class="bulk-bar-label" id="bulk-bar-label">0 selected</span>
+      <button class="btn-bulk-delete" onclick="deleteSelected()">Delete selected</button>
+      <button class="btn-bulk-cancel" onclick="clearSelection()">Cancel</button>
+    </div>
+    <div class="complete-toolbar">
+      <button class="btn-clear-all" onclick="clearAllComplete()">Clear all completed</button>
+    </div>
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="complete-thead">
+              <th style="width:36px;"><input type="checkbox" class="row-checkbox" id="select-all-chk" onchange="toggleSelectAll(this)" title="Select all"></th>
+              <th class="sortable" onclick="sortByCol('complete','po')">PO / Ref # <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','type')">Type <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','material')">Material <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','vendor')">Vendor / Origin <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','carrier')">Carrier <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','expected')">Expected <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','arrived')">Arrived <i class="sort-icon">↕</i></th>
+              <th class="sortable" onclick="sortByCol('complete','items')">Items <i class="sort-icon">↕</i></th>
+              <th>Completed</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="complete-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Refill View -->
+<div id="refill-view" style="display:none; max-width:800px; margin:0 auto; padding:1.5rem 2rem 3rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h2 style="font-size:18px; font-weight:600; letter-spacing:-0.02em;">Refill requests</h2>
+      <p style="font-size:13px; color:var(--text-3); margin-top:3px;">Items and locations that need to be restocked</p>
+    </div>
+  </div>
+
+  <!-- Add refill form -->
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px 18px; margin-bottom:1.5rem; box-shadow:var(--shadow);">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <input type="text" id="refill-item" placeholder="Item / product name *" style="flex:2; min-width:160px; height:38px; padding:0 12px; border:1px solid var(--border-strong); border-radius:var(--radius); background:var(--bg); font-family:var(--font); font-size:13px; color:var(--text);">
+      <input type="text" id="refill-location" placeholder="Location (bin, aisle, shelf…)" style="flex:1; min-width:140px; height:38px; padding:0 12px; border:1px solid var(--border-strong); border-radius:var(--radius); background:var(--bg); font-family:var(--font); font-size:13px; color:var(--text);">
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <input type="text" id="refill-notes" placeholder="Notes (quantity needed, urgency…)" style="flex:1; min-width:200px; height:38px; padding:0 12px; border:1px solid var(--border-strong); border-radius:var(--radius); background:var(--bg); font-family:var(--font); font-size:13px; color:var(--text);">
+      <button onclick="addRefill()" style="height:38px; padding:0 18px; background:var(--text); color:white; border:none; border-radius:var(--radius); font-family:var(--font); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap;">Add request</button>
+    </div>
+  </div>
+
+  <!-- Active refill list -->
+  <div id="refill-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:1.5rem;"></div>
+
+  <!-- Empty state -->
+  <div id="refill-empty" style="display:none; text-align:center; padding:3rem 1rem; color:var(--text-3); font-size:14px;">
+    <div style="font-size:32px; margin-bottom:10px; opacity:0.4;">📦</div>
+    No refill requests — add one above
+  </div>
+
+  <!-- Completed section -->
+  <div id="refill-completed-section" style="display:none;">
+    <div class="section-divider" style="margin:0 0 1rem;">
+      <button class="section-divider-btn" id="refill-completed-toggle" onclick="toggleRefillCompleted()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        Restocked
+        <span class="complete-count-chip" id="refill-completed-count">0</span>
+      </button>
+      <div class="section-divider-line"></div>
+      <button class="btn-action" onclick="clearRefillCompleted()" style="font-size:12px; color:var(--text-3); white-space:nowrap;">Clear all</button>
+    </div>
+    <div class="completed-section" id="refill-completed-list" style="flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- Returns View -->
+<div id="returns-view" style="display:none; max-width:1500px; margin:0 auto; padding:1.5rem 2rem 3rem;">
+
+  <!-- Returns metrics -->
+  <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:1.5rem;">
+    <div class="metric-card purple"><div class="metric-label">Customer returns</div><div class="metric-val purple" id="rm-customer">0</div></div>
+    <div class="metric-card blue"><div class="metric-label">Vendor returns</div><div class="metric-val blue" id="rm-vendor">0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Stale (over 2 weeks)</div><div class="metric-val amber" id="rm-stale">0</div></div>
+    <div class="metric-card green"><div class="metric-label">Completed</div><div class="metric-val green" id="rm-complete">0</div></div>
+  </div>
+
+  <div class="toolbar" style="margin-bottom:1rem;">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="ret-search" placeholder="Search ref #, vendor, carrier…" oninput="renderReturns()">
+    </div>
+    <div style="flex:1;"></div>
+    <button class="btn-primary" onclick="openModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add entry
+    </button>
+  </div>
+
+  <!-- ── Customer Returns ── -->
+  <div class="section-divider" style="margin-bottom:1rem;">
+    <button class="section-divider-btn open" id="cret-toggle" onclick="toggleRetSection('customer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Customer returns
+      <span class="complete-count-chip" style="background:var(--purple-bg);color:var(--purple-text);" id="cret-count">0</span>
+    </button>
+    <div class="section-divider-line"></div>
+  </div>
+  <div id="cret-section" style="margin-bottom:1.5rem;">
+    <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+      <span class="sort-label" style="color:var(--text-3);font-size:11px;">Workflow: Incoming → Received → Inspected → Restocked</span>
+    </div>
+    <div class="table-card ret-table-wrap">
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="cret-thead">
+            <th style="width:36px;"></th>
+            <th class="sortable" onclick="sortByCol('cret','po')">Ref # <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','vendor')">Customer / Origin <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','carrier')">Carrier <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','material')">Material <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','expected')">Expected <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','arrived')">Arrived <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','items')">Items <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('cret','status')">Status <i class="sort-icon">↕</i></th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="cret-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ret-cards-wrap" id="cret-cards-wrap"></div>
+  </div>
+
+  <!-- ── Vendor Returns ── -->
+  <div class="section-divider" style="margin-bottom:1rem;">
+    <button class="section-divider-btn open" id="vret-toggle" onclick="toggleRetSection('vendor')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Vendor returns
+      <span class="complete-count-chip" style="background:var(--blue-bg);color:var(--blue-text);" id="vret-count">0</span>
+    </button>
+    <div class="section-divider-line"></div>
+  </div>
+  <div id="vret-section" style="margin-bottom:1.5rem;">
+    <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+      <span class="sort-label" style="color:var(--text-3);font-size:11px;">Workflow: Getting RMA → Staged → Shipped</span>
+    </div>
+    <div class="table-card ret-table-wrap">
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="vret-thead">
+            <th style="width:36px;"></th>
+            <th class="sortable" onclick="sortByCol('vret','po')">Ref # <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','vendor')">Vendor <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','carrier')">Carrier <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','material')">Material <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','arrived')">Arrived <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','items')">Items <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('vret','status')">Status <i class="sort-icon">↕</i></th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="vret-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ret-cards-wrap" id="vret-cards-wrap"></div>
+  </div>
+
+  <!-- Completed returns -->
+  <div class="section-divider">
+    <button class="section-divider-btn" id="retcomplete-toggle" onclick="toggleRetComplete()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Completed returns
+      <span class="complete-count-chip" id="rm-complete-count">0</span>
+    </button>
+    <div class="section-divider-line"></div>
+  </div>
+  <div class="completed-section" id="retcomplete-section">
+    <div class="bulk-bar" id="ret-bulk-bar">
+      <span class="bulk-bar-label" id="ret-bulk-label">0 selected</span>
+      <button class="btn-bulk-delete" onclick="deleteRetSelected()">Delete selected</button>
+      <button class="btn-bulk-cancel" onclick="clearRetSelection()">Cancel</button>
+    </div>
+    <div class="complete-toolbar">
+      <button class="btn-clear-all" onclick="clearAllRetComplete()">Clear all completed returns</button>
+    </div>
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="retcomplete-thead">
+            <th style="width:36px;"><input type="checkbox" class="row-checkbox" id="ret-select-all-chk" onchange="toggleRetSelectAll(this)"></th>
+            <th class="sortable" onclick="sortByCol('retcomplete','po')">Ref # <i class="sort-icon">↕</i></th>
+            <th>Return type</th>
+            <th class="sortable" onclick="sortByCol('retcomplete','vendor')">Vendor / Customer <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('retcomplete','carrier')">Carrier <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('retcomplete','material')">Material <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('retcomplete','arrived')">Arrived <i class="sort-icon">↕</i></th>
+            <th class="sortable" onclick="sortByCol('retcomplete','items')">Items <i class="sort-icon">↕</i></th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="retcomplete-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- To-do List View -->
+<div id="todo-view" style="display:none; max-width:700px; margin:0 auto; padding:1.5rem 2rem 3rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h2 style="font-size:18px; font-weight:600; letter-spacing:-0.02em;">To-do list</h2>
+      <p style="font-size:13px; color:var(--text-3); margin-top:3px;">Tasks and reminders for the team</p>
+    </div>
+  </div>
+
+  <!-- Add task input -->
+  <div style="display:flex; gap:8px; margin-bottom:1.5rem; flex-wrap:wrap;">
+    <input type="text" id="todo-input" placeholder="Add a task or reminder…" style="flex:1; min-width:200px; height:40px; padding:0 14px; border:1px solid var(--border-strong); border-radius:var(--radius-lg); background:var(--surface); font-family:var(--font); font-size:14px; color:var(--text);">
+    <input type="date" id="todo-due" title="Due date (optional)" style="height:40px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius-lg); background:var(--surface); font-family:var(--font); font-size:13px; color:var(--text-2); width:150px;">
+    <button onclick="addTodo()" style="height:40px; padding:0 18px; background:var(--text); color:white; border:none; border-radius:var(--radius-lg); font-family:var(--font); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap;">Add</button>
+  </div>
+
+  <!-- Dynamic date sections injected by renderTodos -->
+  <div id="todo-sections"></div>
+
+  <!-- Empty state -->
+  <div id="todo-empty" style="display:none; text-align:center; padding:3rem 1rem; color:var(--text-3); font-size:14px;">
+    <div style="font-size:32px; margin-bottom:10px; opacity:0.4;">✓</div>
+    Nothing on the list — add a task above
+  </div>
+
+  <!-- Completed section -->
+  <div id="todo-completed-section" style="display:none;">
+    <div class="section-divider" style="margin:0 0 1rem;">
+      <button class="section-divider-btn" id="todo-completed-toggle" onclick="toggleTodoCompleted()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        Completed
+        <span class="complete-count-chip" id="todo-completed-count">0</span>
+      </button>
+      <div class="section-divider-line"></div>
+      <button class="btn-action" onclick="clearCompletedTodos()" style="font-size:12px; color:var(--text-3); white-space:nowrap;">Clear all</button>
+    </div>
+    <div class="completed-section" id="todo-completed-list" style="flex-direction:column; gap:6px;"></div>
+  </div>
+</div>
+
+<!-- Reports View -->
+<div id="reports-view" style="display:none; max-width:1500px; margin:0 auto; padding:1.5rem 2rem 3rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h2 style="font-size:18px; font-weight:600; letter-spacing:-0.02em;">Receiving performance</h2>
+      <p style="font-size:13px; color:var(--text-3); margin-top:3px;">Average time spent in each status stage</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="sort-label">Date range:</span>
+      <div style="display:flex; gap:4px; flex-wrap:wrap;" id="rpt-presets">
+        <button class="rpt-preset" data-val="7" onclick="setPreset(this)">7d</button>
+        <button class="rpt-preset" data-val="30" onclick="setPreset(this)">30d</button>
+        <button class="rpt-preset" data-val="90" onclick="setPreset(this)">90d</button>
+        <button class="rpt-preset active" data-val="all" onclick="setPreset(this)">All time</button>
+        <button class="rpt-preset" data-val="custom" onclick="setPreset(this)">Custom…</button>
+      </div>
+      <div id="rpt-custom-range" style="display:none; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input type="date" id="rpt-from" class="sort-select" style="height:34px; width:140px;" onchange="renderReports()">
+        <span class="sort-label">→</span>
+        <input type="date" id="rpt-to" class="sort-select" style="height:34px; width:140px;" onchange="renderReports()">
+      </div>
+      <select class="sort-select" id="rpt-material" onchange="renderReports()" style="height:34px;">
+        <option value="">All orders</option>
+        <option value="POs">POs & Transfers</option>
+        <option value="Returns">Returns</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Summary avg cards -->
+  <div class="rpt-summary-grid" id="rpt-summary"></div>
+
+  <!-- Stage breakdown bar chart -->
+  <div class="table-card" style="margin-bottom:1.5rem; padding:20px 24px;">
+    <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3); margin-bottom:16px;">Average days per stage — completed orders</div>
+    <div id="rpt-bar-chart"></div>
+  </div>
+
+  <!-- By vendor table -->
+  <div class="table-card" style="margin-bottom:1.5rem;">
+    <div style="padding:14px 18px 0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-3);">Average total days to complete — by vendor</div>
+    <div class="table-wrap"><table id="rpt-vendor-table" style="margin-top:8px;"></table></div>
+  </div>
+
+  <!-- Recent completed with full timeline -->
+  <div class="section-divider" style="margin-top:0;">
+    <button class="section-divider-btn open" id="rpt-timeline-toggle" onclick="toggleRptTimeline()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Individual order timelines
+    </button>
+    <div class="section-divider-line"></div>
+  </div>
+  <div id="rpt-timelines"></div>
+</div>
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Add new entry</h2>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>PO / Reference number *</label>
+        <input type="text" id="f-po" placeholder="e.g. 685-P123456789">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label><select id="f-type" onchange="updateModalForType()"><option value="PO">PO</option><option value="CustomerReturn">Customer return</option><option value="VendorReturn">Vendor return</option></select></div>
+        <div class="form-group"><label>Material</label><select id="f-material"><option value="Pallets">Pallets</option><option value="Pipe">Pipe</option><option value="Both">Both</option><option value="">— None —</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:1/-1;"><label>Status</label><select id="f-status"></select></div>
+      </div>
+      <div class="form-group" id="f-vendor-wrap"><label id="f-vendor-label">Vendor / Origin</label><input type="text" id="f-vendor" placeholder="Customer name"></div>
+      <div class="form-row" id="f-carrier-wrap">
+        <div class="form-group"><label>Carrier</label><input type="text" id="f-carrier" placeholder="e.g. FedEx, UPS"></div>
+        <div class="form-group"><label>Item count</label><input type="number" id="f-items" placeholder="0" min="0"></div>
+      </div>
+      <div class="form-group" id="f-job-wrap" style="display:none;"><label>Job</label><input type="text" id="f-job" placeholder="Job"></div>
+      <div class="form-row" id="f-items-solo-wrap" style="display:none;">
+        <div class="form-group" style="grid-column:1/-1;"><label>Item count</label><input type="number" id="f-items-solo" placeholder="0" min="0"></div>
+      </div>
+      <div class="form-row" id="f-expected-wrap">
+        <div class="form-group"><label>Expected date <span style="font-weight:400;color:var(--text-3);">mm/dd/yyyy</span></label><input type="date" id="f-expected"></div>
+        <div class="form-group"><label>Arrived date</label><input type="date" id="f-arrived"></div>
+      </div>
+      <div class="form-row" id="f-arrived-solo-wrap" style="display:none;">
+        <div class="form-group" style="grid-column:1/-1;"><label>Arrived date</label><input type="date" id="f-arrived-solo"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Notes</label>
+        <textarea id="f-notes" placeholder="Any additional details…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEntry()">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- Custom confirm dialog -->
+<div id="confirm-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:500; align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; max-width:380px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+    <div id="confirm-msg" style="font-size:14px; color:var(--text); line-height:1.6; margin-bottom:18px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="resolveConfirm(false)" style="height:34px; padding:0 14px; border:1px solid var(--border-strong); border-radius:var(--radius); background:none; font-family:var(--font); font-size:13px; color:var(--text-2); cursor:pointer;">Cancel</button>
+      <button id="confirm-ok" onclick="resolveConfirm(true)" style="height:34px; padding:0 14px; background:var(--red); color:white; border:none; border-radius:var(--radius); font-family:var(--font); font-size:13px; font-weight:500; cursor:pointer;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Status definitions per record type
+const PO_STATUSES       = ['Incoming','Unverified','Verified','Complete'];
+const PO_STATUS_LABELS  = { Incoming:'Incoming', Unverified:'Unverified', Verified:'Verified / not put away', Complete:'Complete' };
+const CRET_STATUSES     = ['Incoming','Received','Inspected','Restocked'];
+const CRET_STATUS_LABELS= { Incoming:'Incoming', Received:'Received', Inspected:'Inspected', Restocked:'Restocked' };
+const VRET_STATUSES     = ['Getting RMA','Staged','Shipped'];
+const VRET_STATUS_LABELS= { 'Getting RMA':'Getting RMA', Staged:'Staged', Shipped:'Shipped' };
+
+// Legacy alias so old code still works
+const STATUSES      = PO_STATUSES;
+const STATUS_LABELS = PO_STATUS_LABELS;
+
+function getStatuses(r) {
+  if(r.type === 'CustomerReturn') return CRET_STATUSES;
+  if(r.type === 'VendorReturn')   return VRET_STATUSES;
+  return PO_STATUSES;
+}
+function getStatusLabel(r, s) {
+  if(r.type === 'CustomerReturn') return CRET_STATUS_LABELS[s] || s;
+  if(r.type === 'VendorReturn')   return VRET_STATUS_LABELS[s] || s;
+  return PO_STATUS_LABELS[s] || s;
+}
+function isFinalStatus(r) {
+  const stats = getStatuses(r);
+  return r.status === stats[stats.length-1];
+}
+
+// ── Supabase config ─────────────────────────────────────────
+const SUPA_URL = 'https://xcervkfpefsctkfhqqck.supabase.co';
+const SUPA_KEY = 'sb_publishable_SybeejI04r0HhfNcn1PpAA_14M7PD5n';
+const HEADERS  = { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}` };
+const TABLE    = `${SUPA_URL}/rest/v1/receiving_records`;
+
+// ── Local state ──────────────────────────────────────────────
+let records = [];
+let editingId = null;
+let activeTab = 'all';
+let completeOpen = false;
+const openNotes = new Set();
+const selectedIds = new Set();
+let activeColSort      = { col: null, dir: 'asc' };
+let completeColSort    = { col: null, dir: 'asc' };
+let cretColSort        = { col: null, dir: 'asc' };
+let vretColSort        = { col: null, dir: 'asc' };
+let retCompleteColSort = { col: null, dir: 'asc' };
+let autoRefreshTimer   = null;
+let cretOpen           = true;
+let vretOpen           = true;
+let retCompleteOpen    = false;
+const retSelectedIds   = new Set();
+
+// ── Sync UI helpers ──────────────────────────────────────────
+function setSyncState(state, msg) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  const banner = document.getElementById('offline-banner');
+  dot.className = `sync-dot ${state}`;
+  lbl.textContent = msg;
+  banner.style.display = state === 'err' ? '' : 'none';
+}
+
+// ── DB row ↔ local record conversion ────────────────────────
+function dbToRecord(row) {
+  return {
+    id:          row.id,
+    po:          row.po || '',
+    type:        row.type || 'PO',
+    return_type: row.return_type || '',
+    status:      row.status || 'Incoming',
+    vendor:      row.vendor || '',
+    carrier:     row.carrier || '',
+    material:    row.material || '',
+    expected:    row.expected || '',
+    arrived:     row.arrived || '',
+    items:       row.items || 0,
+    priority:    row.priority || false,
+    notes:       row.notes || '',
+    job:         row.job || '',
+    statusLog:   row.status_log || {},
+  };
+}
+
+function recordToDb(r) {
+  return {
+    id:           r.id,
+    po:           r.po,
+    type:         r.type,
+    return_type:  r.return_type || null,
+    status:       r.status,
+    vendor:       r.vendor,
+    carrier:      r.carrier,
+    material:     r.material,
+    expected:     r.expected || null,
+    arrived:      r.arrived  || null,
+    items:        r.items || 0,
+    priority:     r.priority || false,
+    notes:        r.notes || '',
+    job:          r.job || null,
+    status_log:   r.statusLog || {},
+    updated_at:   new Date().toISOString(),
+  };
+}
+
+// ── Load all records from Supabase ───────────────────────────
+async function loadFromDB(showToast = false) {
+  setSyncState('syncing', 'Syncing…');
+  try {
+    const res = await fetch(`${TABLE}?select=*&order=id.desc`, { headers: HEADERS });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    records = rows.map(dbToRecord);
+    // migrate any missing fields
+    records = records.map(r => ({ priority: false, material: '', statusLog: {}, ...r }));
+    records.forEach(r => {
+      if(!r.statusLog.Incoming) r.statusLog.Incoming = new Date(r.id).toISOString();
+    });
+    setSyncState('ok', 'Live');
+    render();
+    renderReturns();
+    loadTodos();
+    renderOverview();
+    if(showToast) toast('Data refreshed');
+    scheduleAutoRefresh();
+  } catch(e) {
+    setSyncState('err', 'Offline');
+    console.error('Load failed:', e);
+  }
+}
+
+// ── Upsert one record to Supabase ────────────────────────────
+async function upsertToDB(r) {
+  setSyncState('syncing', 'Saving…');
+  try {
+    const res = await fetch(TABLE, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify(recordToDb(r)),
+    });
+    if(!res.ok) { const t = await res.text(); throw new Error(t); }
+    setSyncState('ok', 'Saved');
+    setTimeout(() => setSyncState('ok', 'Live'), 1500);
+  } catch(e) {
+    setSyncState('err', 'Save failed');
+    console.error('Upsert failed:', e);
+    throw e;
+  }
+}
+
+// ── Delete one record from Supabase ─────────────────────────
+async function deleteFromDB(id) {
+  setSyncState('syncing', 'Deleting…');
+  try {
+    const res = await fetch(`${TABLE}?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSyncState('ok', 'Live');
+  } catch(e) {
+    setSyncState('err', 'Delete failed');
+    console.error('Delete failed:', e);
+    throw e;
+  }
+}
+
+// ── Delete multiple records ──────────────────────────────────
+async function deleteManyFromDB(ids) {
+  setSyncState('syncing', 'Deleting…');
+  try {
+    const res = await fetch(`${TABLE}?id=in.(${ids.join(',')})`, { method: 'DELETE', headers: HEADERS });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSyncState('ok', 'Live');
+  } catch(e) {
+    setSyncState('err', 'Delete failed');
+    console.error('Delete many failed:', e);
+    throw e;
+  }
+}
+
+// ── Auto-refresh every 60s ───────────────────────────────────
+function scheduleAutoRefresh() {
+  if(autoRefreshTimer) clearTimeout(autoRefreshTimer);
+  autoRefreshTimer = setTimeout(() => loadFromDB(false), 60000);
+}
+
+async function save(r) {
+  await upsertToDB(r);
+}
+
+function setTab(el) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeTab = el.dataset.tab;
+  render();
+}
+
+function toggleComplete() {
+  completeOpen = !completeOpen;
+  document.getElementById('completed-section').classList.toggle('open', completeOpen);
+  document.getElementById('complete-toggle').classList.toggle('open', completeOpen);
+}
+
+function isStale(r) {
+  if(!r.arrived) return false;
+  if(r.type === 'PO' || !r.type) {
+    return (r.status === 'Unverified' || r.status === 'Verified') && (new Date() - new Date(r.arrived)) / 86400000 > 4;
+  }
+  // For returns, flag if not in final status and arrived > 14 days ago
+  return !isFinalStatus(r) && r.status !== (r.type === 'VendorReturn' ? 'Getting RMA' : 'Incoming') && (new Date() - new Date(r.arrived)) / 86400000 > 14;
+}
+
+function daysSince(dateStr) {
+  return Math.floor((new Date() - new Date(dateStr)) / 86400000);
+}
+
+// Display dates as MM-DD-YYYY; stored internally as YYYY-MM-DD
+function fmtDate(iso) {
+  if(!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${m}-${d}-${y}`;
+}
+
+function sortList(list, sortVal) {
+  const dateVal = iso => iso ? new Date(iso).getTime() : 0;
+  if(sortVal === 'expected-asc')  return [...list].sort((a,b) => dateVal(a.expected) - dateVal(b.expected));
+  if(sortVal === 'expected-desc') return [...list].sort((a,b) => dateVal(b.expected) - dateVal(a.expected));
+  if(sortVal === 'arrived-asc')   return [...list].sort((a,b) => dateVal(a.arrived)  - dateVal(b.arrived));
+  if(sortVal === 'arrived-desc')  return [...list].sort((a,b) => dateVal(b.arrived)  - dateVal(a.arrived));
+  return list;
+}
+
+function sortByCol(table, col) {
+  const stateMap = { active: activeColSort, complete: completeColSort, cret: cretColSort, vret: vretColSort, retcomplete: retCompleteColSort };
+  const state = stateMap[table];
+  if(!state) return;
+  if(state.col === col) {
+    state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.col = col;
+    state.dir = 'asc';
+  }
+  if(table === 'cret' || table === 'vret' || table === 'retcomplete') renderReturns();
+  else render();
+}
+
+function applyColSort(list, state, table) {
+  const headerId = { active:'active-thead', complete:'complete-thead', cret:'cret-thead', vret:'vret-thead', retcomplete:'retcomplete-thead' }[table] || (table+'-thead');
+  const thead = document.getElementById(headerId);
+  if(thead) {
+    thead.querySelectorAll('th.sortable').forEach(th => {
+      th.classList.remove('sort-asc','sort-desc');
+      const icon = th.querySelector('.sort-icon');
+      if(icon) icon.textContent = '↕';
+    });
+    if(state.col) {
+      const active = [...thead.querySelectorAll('th.sortable')].find(th =>
+        th.getAttribute('onclick') === `sortByCol('${table}','${state.col}')`
+      );
+      if(active) {
+        active.classList.add(state.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+        const icon = active.querySelector('.sort-icon');
+        if(icon) icon.textContent = state.dir === 'asc' ? '↑' : '↓';
+      }
+    }
+  }
+
+  if(!state.col) {
+    // default: priority/overdue/stale first (active only) then newest
+    const today = new Date().toISOString().slice(0,10);
+    const sorted = [...list].sort((a,b) => {
+      if(table === 'active') {
+        const aTop = a.priority || (a.expected && a.expected < today && !a.arrived) || isStale(a);
+        const bTop = b.priority || (b.expected && b.expected < today && !b.arrived) || isStale(b);
+        if(aTop && !bTop) return -1;
+        if(!aTop && bTop) return 1;
+      }
+      return b.id - a.id;
+    });
+    return sorted;
+  }
+
+  const { col, dir } = state;
+  const mult = dir === 'asc' ? 1 : -1;
+  const dateVal = iso => iso ? new Date(iso).getTime() : 0;
+
+  const sorted = [...list].sort((a, b) => {
+    let va, vb;
+    if(col === 'expected' || col === 'arrived') {
+      va = dateVal(a[col]); vb = dateVal(b[col]);
+      return (va - vb) * mult;
+    }
+    if(col === 'items') {
+      va = a.items || 0; vb = b.items || 0;
+      return (va - vb) * mult;
+    }
+    va = (a[col] || '').toLowerCase();
+    vb = (b[col] || '').toLowerCase();
+    if(va < vb) return -1 * mult;
+    if(va > vb) return  1 * mult;
+    return 0;
+  });
+
+  // Keep priority/overdue/stale rows pinned to top for active table
+  if(table === 'active') {
+    const today = new Date().toISOString().slice(0,10);
+    const isTop = r => r.priority || (r.expected && r.expected < today && !r.arrived) || isStale(r);
+    const pri  = sorted.filter(r => isTop(r));
+    const rest = sorted.filter(r => !isTop(r));
+    return [...pri, ...rest];
+  }
+  return sorted;
+}
+
+function toggleNotes(id) {
+  if(openNotes.has(id)) openNotes.delete(id);
+  else openNotes.add(id);
+  renderActive();
+}
+
+function renderActive() {
+  const isReturns = document.getElementById('returns-view').style.display !== 'none';
+  if(isReturns) renderReturns(); else render();
+}
+
+async function saveNotes(id) {
+  const ta = document.getElementById(`notes-ta-${id}`);
+  if(!ta) return;
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  r.notes = ta.value.trim();
+  const hasNotes = r.notes.length > 0;
+  const toggleBtns = document.querySelectorAll('.notes-toggle');
+  toggleBtns.forEach(btn => {
+    if(btn.getAttribute('onclick') === `toggleNotes(${id})`) {
+      btn.className = `notes-toggle${hasNotes?' has-notes':''} open`;
+      btn.querySelector('svg').style.transform = 'rotate(180deg)';
+      btn.childNodes[btn.childNodes.length-1].textContent = hasNotes ? ' Notes' : ' No notes';
+    }
+  });
+  await save(r);
+  const hint = document.getElementById(`notes-hint-${id}`);
+  if(hint) { hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 1800); }
+}
+
+function cancelNotes(id) {
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  const ta = document.getElementById(`notes-ta-${id}`);
+  if(ta) ta.value = r.notes || '';
+  openNotes.delete(id);
+  renderActive();
+}
+
+// Shared row builder helpers
+function buildNoteExpandRow(r, colspan) {
+  const notesOpen = openNotes.has(r.id);
+  const escapedNotes = (r.notes||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const timelineHtml = buildInlineTimeline(r);
+  return `<tr class="notes-expand-row${notesOpen?'':' hidden'}" id="notes-row-${r.id}">
+    <td colspan="${colspan}">
+      <div class="notes-inner">
+        <div class="notes-edit-wrap">
+          <textarea class="notes-textarea" id="notes-ta-${r.id}" placeholder="Add notes…">${escapedNotes}</textarea>
+          <div class="notes-edit-actions">
+            <button class="btn-notes-save" onclick="saveNotes(${r.id})">Save notes</button>
+            <button class="btn-notes-cancel" onclick="cancelNotes(${r.id})">Cancel</button>
+            <span class="notes-saved-hint" id="notes-hint-${r.id}">✓ Saved</span>
+          </div>
+        </div>
+        ${timelineHtml}
+      </div>
+    </td>
+  </tr>`;
+}
+
+function buildInlineTimeline(r) {
+  const log = r.statusLog || {};
+  const stages = ['Incoming','Unverified','Verified','Complete'];
+  const colors = { Incoming:'var(--blue)', Unverified:'var(--amber)', Verified:'var(--red)', Complete:'var(--green)' };
+  const stageLabels = { Incoming:'Incoming', Unverified:'Unverified', Verified:'Verified', Complete:'Complete' };
+  const now = new Date();
+
+  let rows = '';
+  for(let i = 0; i < stages.length; i++) {
+    const s = stages[i];
+    const enteredAt = log[s] ? new Date(log[s]) : null;
+    const exitedAt  = log[stages[i+1]] ? new Date(log[stages[i+1]]) : null;
+    if(!enteredAt) continue;
+    const daysInStage = exitedAt
+      ? Math.max(0, Math.round((exitedAt - enteredAt) / 86400000))
+      : (r.status === s ? Math.round((now - enteredAt) / 86400000) : null);
+    const isActive = r.status === s;
+    const daysStr = daysInStage !== null ? `${daysInStage}d` : '—';
+    const dot = isActive ? '◉' : '✓';
+    const dotColor = isActive ? colors[s] : 'var(--text-3)';
+    rows += `<div style="display:flex;align-items:baseline;gap:10px;padding:3px 0;">
+      <span style="font-size:11px;color:${dotColor};width:12px;text-align:center;">${dot}</span>
+      <span style="font-size:12px;color:var(--text-2);width:90px;">${stageLabels[s]}</span>
+      <span style="font-size:12px;font-family:var(--mono);color:var(--text-3);">${enteredAt ? fmtDate(enteredAt.toISOString().slice(0,10)) : ''}</span>
+      <span style="font-size:12px;font-weight:500;font-family:var(--mono);color:${isActive?colors[s]:'var(--text-2)'};">${daysStr}${isActive?' (ongoing)':''}</span>
+    </div>`;
+  }
+  if(!rows) return '';
+  return `<div class="inline-timeline">
+    <div class="inline-tl-label">Status history</div>
+    ${rows}
+  </div>`;
+}
+
+function buildMaterialBadge(r) {
+  return r.material === 'Pipe'
+    ? `<span class="badge badge-pipe">Pipe</span>`
+    : r.material === 'Pallets'
+    ? `<span class="badge badge-pallets">Pallets</span>`
+    : `<span style="color:var(--text-3)">—</span>`;
+}
+
+function buildNotesToggle(r) {
+  const hasNotes = r.notes && r.notes.trim().length > 0;
+  const notesOpen = openNotes.has(r.id);
+  const cls = `notes-toggle${hasNotes?' has-notes':''}${notesOpen?' open':''}`;
+  return `<button class="${cls}" onclick="toggleNotes(${r.id})">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    ${hasNotes ? 'Notes' : 'No notes'}
+  </button>`;
+}
+
+// Active table rows (star + advance)
+function buildActiveRows(list) {
+  if(list.length === 0) return `<tr><td colspan="12"><div class="empty-state"><div class="empty-icon">📦</div>No entries found</div></td></tr>`;
+  const today = new Date().toISOString().slice(0,10);
+  return list.map(r => {
+    const stale = isStale(r);
+    const sc = r.status==='Incoming'?'badge-incoming':r.status==='Unverified'?'badge-unverified':r.status==='Verified'?'badge-verified':'badge-complete';
+    const si = STATUSES.indexOf(r.status);
+    const isOverdue = r.expected && !r.arrived && r.expected < today;
+    const expHtml = r.expected ? (isOverdue ? `<span class="overdue">${fmtDate(r.expected)} !</span>` : `<span class="date-val">${fmtDate(r.expected)}</span>`) : '<span style="color:var(--text-3)">—</span>';
+    const arrHtml = r.arrived ? `<span class="date-val">${fmtDate(r.arrived)}</span>` : '<span style="color:var(--text-3)">—</span>';
+    let statusCell = `<span class="badge ${sc}">${getStatusLabel(r, r.status)}</span>`;
+    if(stale) statusCell += `<span class="stale-pill" title="Arrived ${daysSince(r.arrived)} days ago — over 4 days in ${getStatusLabel(r, r.status)}">⚠ ${daysSince(r.arrived)}d</span>`;
+    const stats = getStatuses(r);
+    const si2 = stats.indexOf(r.status);
+    const advBtn = si2 < stats.length - 1
+      ? `<button class="btn-action btn-advance" onclick="advance(${r.id})">→ ${stats[si2+1]}</button>`
+      : `<button class="btn-action btn-complete-done" disabled>✓ Done</button>`;
+    const mainRow = `<tr class="main-row${stale?' stale-row':''}${r.priority?' priority-row':''}">
+      <td style="text-align:center;">
+        <button class="star-btn${r.priority?' starred':''}" onclick="togglePriority(${r.id})" title="${r.priority?'Remove priority':'Mark as priority'}">&#9733;</button>
+      </td>
+      <td><span class="po-num">${r.po}</span></td>
+      <td><span class="badge ${r.type==='Return'?'badge-return':'badge-po'}">${r.type}</span></td>
+      <td>${buildMaterialBadge(r)}</td>
+      <td>${r.vendor||'<span style="color:var(--text-3)">—</span>'}</td>
+      <td>${r.carrier||'<span style="color:var(--text-3)">—</span>'}</td>
+      <td>${expHtml}</td>
+      <td>${arrHtml}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:center;">${r.items||'—'}</td>
+      <td>${statusCell}</td>
+      <td>${buildNotesToggle(r)}</td>
+      <td><div class="actions-cell">${advBtn}<button class="btn-action" onclick="editRecord(${r.id})">Edit</button><button class="btn-action btn-delete" onclick="deleteRecord(${r.id})">✕</button></div></td>
+    </tr>${buildNoteExpandRow(r, 12)}`;
+    return mainRow;
+  }).join('');
+}
+
+// Completed table rows (checkbox + revert)
+function buildCompleteRows(list) {
+  if(list.length === 0) return `<tr><td colspan="13"><div class="empty-state"><div class="empty-icon">✓</div>No completed entries</div></td></tr>`;
+  const today = new Date().toISOString().slice(0,10);
+  return list.map(r => {
+    const isChecked = selectedIds.has(r.id);
+    const expHtml = r.expected ? `<span class="date-val">${fmtDate(r.expected)}</span>` : '<span style="color:var(--text-3)">—</span>';
+    const arrHtml = r.arrived ? `<span class="date-val">${fmtDate(r.arrived)}</span>` : '<span style="color:var(--text-3)">—</span>';
+    const completedDate = r.statusLog?.Complete ? `<span class="date-val">${fmtDate(r.statusLog.Complete.slice(0,10))}</span>` : '<span style="color:var(--text-3)">—</span>';
+    const mainRow = `<tr class="main-row${isChecked?' selected-row':''}">
+      <td style="text-align:center;">
+        <input type="checkbox" class="row-checkbox" ${isChecked?'checked':''} onchange="toggleSelectRow(${r.id}, this)">
+      </td>
+      <td><span class="po-num">${r.po}</span></td>
+      <td><span class="badge ${r.type==='Return'?'badge-return':'badge-po'}">${r.type}</span></td>
+      <td>${buildMaterialBadge(r)}</td>
+      <td>${r.vendor||'<span style="color:var(--text-3)">—</span>'}</td>
+      <td>${r.carrier||'<span style="color:var(--text-3)">—</span>'}</td>
+      <td>${expHtml}</td>
+      <td>${arrHtml}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:center;">${r.items||'—'}</td>
+      <td>${completedDate}</td>
+      <td><span class="badge badge-complete">Complete</span></td>
+      <td>${buildNotesToggle(r)}</td>
+      <td><div class="actions-cell">
+        <button class="btn-action" onclick="editRecord(${r.id})">Edit</button>
+        <button class="btn-action btn-delete" onclick="deleteRecord(${r.id})">✕</button>
+      </div></td>
+    </tr>${buildNoteExpandRow(r, 13)}`;
+    return mainRow;
+  }).join('');
+}
+
+function buildMobileCards(list) {
+  const cardsEl = document.getElementById('po-cards-wrap');
+  if(!cardsEl) return;
+  if(list.length === 0) {
+    cardsEl.innerHTML = `<div class="empty-state" style="padding:2rem;"><div class="empty-icon">📦</div>No entries found</div>`;
+    return;
+  }
+  const today = new Date().toISOString().slice(0,10);
+  cardsEl.innerHTML = list.map(r => {
+    const stale = isStale(r);
+    const sc = r.status==='Incoming'?'badge-incoming':r.status==='Unverified'?'badge-unverified':r.status==='Verified'?'badge-verified':'badge-complete';
+    const stats = getStatuses(r);
+    const si = stats.indexOf(r.status);
+    const advBtn = si < stats.length - 1
+      ? `<button class="btn-advance-card" onclick="advance(${r.id})">→ ${stats[si+1]}</button>`
+      : `<button disabled style="opacity:0.4;">✓ Done</button>`;
+    const notesHtml = r.notes ? `<div class="po-card-notes">${r.notes.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : '';
+    return `<div class="po-card${stale?' stale-card':''}${r.priority?' priority-card':''}">
+      <div class="po-card-header">
+        <button class="star-btn${r.priority?' starred':''}" onclick="togglePriority(${r.id})" style="font-size:18px;background:none;border:none;cursor:pointer;color:${r.priority?'#D4930A':'#D0CCC6'};padding:0;flex-shrink:0;">★</button>
+        <span class="po-card-po">${r.po}</span>
+        <span class="badge ${sc}">${getStatusLabel(r, r.status)}</span>
+        ${stale ? `<span class="stale-pill">⚠ ${daysSince(r.arrived)}d</span>` : ''}
+      </div>
+      <div class="po-card-meta">
+        ${r.vendor ? `<span>🏢 ${r.vendor}</span>` : ''}
+        ${r.material ? `<span>${buildMaterialBadge(r)}</span>` : ''}
+        ${r.expected ? `<span>📅 Exp: ${fmtDate(r.expected)}</span>` : ''}
+        ${r.arrived  ? `<span>📦 Arr: ${fmtDate(r.arrived)}</span>` : ''}
+        ${r.carrier  ? `<span>🚚 ${r.carrier}</span>` : ''}
+        ${r.items    ? `<span>📋 ${r.items} items</span>` : ''}
+      </div>
+      <div class="po-card-actions">
+        ${advBtn}
+        <button onclick="editRecord(${r.id})">Edit</button>
+        <button onclick="deleteRecord(${r.id})" style="color:var(--red);border-color:var(--red-bg);">✕</button>
+      </div>
+      ${notesHtml}
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const ft = document.getElementById('filter-type').value;
+  const fs = document.getElementById('filter-status').value;
+  const fm = document.getElementById('filter-material')?.value || '';
+
+  const counts = { all:0, Incoming:0, Unverified:0, Verified:0, Complete:0 };
+  records.forEach(r => {
+    if(r.type === 'CustomerReturn' || r.type === 'VendorReturn') return;
+    counts[r.status] = (counts[r.status]||0) + 1;
+    if(r.status !== 'Complete') counts.all++;
+  });
+  const totalReturns = records.filter(r => r.type === 'CustomerReturn' || r.type === 'VendorReturn').length;
+
+  document.getElementById('m-incoming').textContent    = counts.Incoming||0;
+  document.getElementById('m-unverified').textContent  = counts.Unverified||0;
+  document.getElementById('m-verified').textContent    = counts.Verified||0;
+  document.getElementById('m-complete').textContent    = counts.Complete||0;
+  const el = document.getElementById('m-returns'); if(el) el.textContent = totalReturns;
+  document.getElementById('tc-all').textContent        = counts.all||0;
+  document.getElementById('tc-incoming').textContent   = counts.Incoming||0;
+  document.getElementById('tc-unverified').textContent = counts.Unverified||0;
+  document.getElementById('tc-verified').textContent   = counts.Verified||0;
+  document.getElementById('tc-complete').textContent   = counts.Complete||0;
+
+  const match = r => {
+    if(ft && r.type !== ft) return false;
+    if(fm && r.material !== fm) return false;
+    if(q && ![r.po,r.vendor,r.carrier,r.notes].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  };
+
+  const activeSort2 = document.getElementById('active-sort')?.value || 'default';
+  const completeSort2 = document.getElementById('complete-sort')?.value || 'default';
+
+  // Dashboard shows POs and Transfers only
+  let active = records.filter(r => {
+    if(r.type === 'CustomerReturn' || r.type === 'VendorReturn') return false;
+    if(r.status === 'Complete') return false;
+    if(activeTab !== 'all' && r.status !== activeTab) return false;
+    if(fs && r.status !== fs) return false;
+    return match(r);
+  });
+
+  active = applyColSort(active, activeColSort, 'active');
+
+  let completed = records.filter(r => {
+    if(r.type === 'CustomerReturn' || r.type === 'VendorReturn') return false;
+    return r.status === 'Complete' && match(r);
+  });
+  completed = applyColSort(completed, completeColSort, 'complete');
+
+  document.getElementById('table-body').innerHTML = buildActiveRows(active);
+  buildMobileCards(active);
+  document.getElementById('complete-body').innerHTML = buildCompleteRows(completed);
+
+  // Sync select-all checkbox state
+  const allChk = document.getElementById('select-all-chk');
+  if(allChk) {
+    const completedIds = completed.map(r => r.id);
+    const allSelected = completedIds.length > 0 && completedIds.every(id => selectedIds.has(id));
+    allChk.checked = allSelected;
+    allChk.indeterminate = !allSelected && completedIds.some(id => selectedIds.has(id));
+  }
+
+  // Sync bulk bar
+  updateBulkBar();
+}
+
+async function togglePriority(id) {
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  r.priority = !r.priority;
+  render(); renderReturns();
+  await save(r);
+  toast(r.priority ? `⭐ ${r.po} marked as priority` : `${r.po} priority removed`);
+}
+
+async function advance(id) {
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  const stats = getStatuses(r);
+  const si = stats.indexOf(r.status);
+  if(si >= stats.length-1) return;
+  const prevStatus = r.status;
+  const prevLog = JSON.parse(JSON.stringify(r.statusLog||{}));
+  r.status = stats[si+1];
+  if(!r.statusLog) r.statusLog = {};
+  r.statusLog[r.status] = new Date().toISOString();
+  if(r.type === 'PO' && r.status !== 'Incoming' && !r.arrived) r.arrived = new Date().toISOString().slice(0,10);
+  if(r.type !== 'PO' && !r.arrived) r.arrived = new Date().toISOString().slice(0,10);
+  render(); renderReturns();
+  await save(r);
+  toastWithUndo(`${r.po} → ${getStatusLabel(r, r.status)}`, async () => {
+    r.status = prevStatus;
+    r.statusLog = prevLog;
+    render(); renderReturns();
+    await save(r);
+  });
+}
+
+async function deleteRecord(id) {
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  if(!await confirmDialog(`Remove ${r.po}? This cannot be undone.`)) return;
+  records = records.filter(x => x.id!==id);
+  selectedIds.delete(id);
+  retSelectedIds.delete(id);
+  openNotes.delete(id);
+  render(); renderReturns();
+  await deleteFromDB(id);
+  toast(`${r.po} removed`);
+}
+
+// Checkbox selection
+function toggleSelectRow(id, chk) {
+  if(chk.checked) selectedIds.add(id);
+  else selectedIds.delete(id);
+  updateBulkBar();
+  // update select-all indeterminate state
+  const completed = records.filter(r => r.status === 'Complete');
+  const allChk = document.getElementById('select-all-chk');
+  if(allChk) {
+    const allSelected = completed.length > 0 && completed.every(r => selectedIds.has(r.id));
+    allChk.checked = allSelected;
+    allChk.indeterminate = !allSelected && completed.some(r => selectedIds.has(r.id));
+  }
+}
+
+function toggleSelectAll(chk) {
+  const completed = records.filter(r => r.status === 'Complete');
+  if(chk.checked) completed.forEach(r => selectedIds.add(r.id));
+  else { completed.forEach(r => selectedIds.delete(r.id)); }
+  render();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-bar');
+  const label = document.getElementById('bulk-bar-label');
+  if(!bar) return;
+  if(selectedIds.size > 0) {
+    bar.classList.add('visible');
+    label.textContent = `${selectedIds.size} entr${selectedIds.size===1?'y':'ies'} selected`;
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  render();
+}
+
+async function deleteSelected() {
+  if(selectedIds.size === 0) return;
+  const ids = [...selectedIds];
+  const names = ids.map(id => records.find(r=>r.id===id)?.po).filter(Boolean).join(', ');
+  if(!await confirmDialog(`Delete ${ids.length} completed entr${ids.length===1?'y':'ies'}?\n\n${names}\n\nThis cannot be undone.`)) return;
+  records = records.filter(r => !selectedIds.has(r.id));
+  ids.forEach(id => openNotes.delete(id));
+  selectedIds.clear();
+  render();
+  await deleteManyFromDB(ids);
+  toast(`${ids.length} entr${ids.length===1?'y':'ies'} deleted`);
+}
+
+async function clearAllComplete() {
+  const completed = records.filter(r => r.status === 'Complete');
+  if(completed.length === 0) { toast('No completed entries to clear'); return; }
+  if(!await confirmDialog(`Delete all ${completed.length} completed entr${completed.length===1?'y':'ies'}? This cannot be undone.`)) return;
+  const ids = completed.map(r => r.id);
+  completed.forEach(r => { openNotes.delete(r.id); selectedIds.delete(r.id); });
+  records = records.filter(r => r.status !== 'Complete');
+  render();
+  await deleteManyFromDB(ids);
+  toast(`All ${completed.length} completed entries cleared`);
+}
+
+function editRecord(id) {
+  const r = records.find(x => x.id===id);
+  if(!r) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit entry';
+  document.getElementById('f-po').value       = r.po;
+
+  // Restore correct type dropdown options based on record type
+  const typeSelect = document.getElementById('f-type');
+  const isPO = r.type === 'PO' || r.type === 'Transfer' || !r.type;
+  if(isPO) {
+    typeSelect.innerHTML = '<option value="PO">PO</option><option value="Transfer">Transfer</option>';
+  } else {
+    typeSelect.innerHTML = '<option value="CustomerReturn">Customer return</option><option value="VendorReturn">Vendor return</option>';
+  }
+  typeSelect.value = r.type || 'PO';
+  updateModalForType();
+  document.getElementById('f-status').value   = r.status;
+  document.getElementById('f-vendor').value   = r.vendor||'';
+  document.getElementById('f-carrier').value  = r.carrier||'';
+  document.getElementById('f-items').value    = r.items||'';
+  const jobEl = document.getElementById('f-job'); if(jobEl) jobEl.value = r.job||'';
+  const itemsSoloEl = document.getElementById('f-items-solo'); if(itemsSoloEl) itemsSoloEl.value = r.items||'';
+  document.getElementById('f-expected').value = r.expected||'';
+  document.getElementById('f-arrived').value  = r.arrived||'';
+  const arrivedSoloEl = document.getElementById('f-arrived-solo'); if(arrivedSoloEl) arrivedSoloEl.value = r.arrived||'';
+  document.getElementById('f-material').value = r.material||'';
+  document.getElementById('f-notes').value    = r.notes||'';
+  document.getElementById('modal').classList.add('open');
+}
+
+function updateModalForType() {
+  const type = document.getElementById('f-type').value;
+  const sel = document.getElementById('f-status');
+  let opts = [];
+  if(type === 'CustomerReturn') opts = CRET_STATUSES;
+  else if(type === 'VendorReturn') opts = VRET_STATUSES;
+  else opts = PO_STATUSES;
+  sel.innerHTML = opts.map(s => `<option value="${s}">${s}</option>`).join('');
+
+  const isCust = type === 'CustomerReturn';
+  const isVend = type === 'VendorReturn';
+
+  // Vendor label
+  document.getElementById('f-vendor-label').textContent = isCust ? 'Customer' : 'Vendor / Origin';
+  document.getElementById('f-vendor').placeholder = isCust ? 'Customer name' : 'Vendor name';
+
+  // Carrier row: hide for customer return, show for PO/vendor
+  document.getElementById('f-carrier-wrap').style.display    = isCust ? 'none' : '';
+  // Job field: show only for customer return
+  document.getElementById('f-job-wrap').style.display        = isCust ? '' : 'none';
+  // Item count solo (customer return — no carrier)
+  document.getElementById('f-items-solo-wrap').style.display = isCust ? '' : 'none';
+
+  // Expected date row: hide for vendor return
+  document.getElementById('f-expected-wrap').style.display   = isVend ? 'none' : '';
+  // Arrived solo row: show for vendor return only
+  document.getElementById('f-arrived-solo-wrap').style.display = isVend ? '' : 'none';
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add new entry';
+  ['f-po','f-vendor','f-carrier','f-items','f-job','f-items-solo','f-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-material').value = 'Pallets';
+  document.getElementById('f-expected').value = '';
+  document.getElementById('f-arrived').value  = new Date().toISOString().slice(0,10);
+  const arrivedSolo = document.getElementById('f-arrived-solo');
+  if(arrivedSolo) arrivedSolo.value = new Date().toISOString().slice(0,10);
+
+  // Set type options based on which view is active
+  const typeSelect = document.getElementById('f-type');
+  const isReturns = document.getElementById('returns-view').style.display !== 'none';
+  if(isReturns) {
+    typeSelect.innerHTML = '<option value="CustomerReturn">Customer return</option><option value="VendorReturn">Vendor return</option>';
+    typeSelect.value = 'CustomerReturn';
+  } else {
+    typeSelect.innerHTML = '<option value="PO">PO</option><option value="Transfer">Transfer</option>';
+    typeSelect.value = 'PO';
+  }
+  updateModalForType();
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target.id==='modal') closeModal(); }
+
+async function saveEntry() {
+  const po = document.getElementById('f-po').value.trim();
+  if(!po) { alert('PO / reference number is required.'); return; }
+  const existing = editingId ? records.find(x=>x.id===editingId) : null;
+  const type = document.getElementById('f-type').value;
+  const isCust = type === 'CustomerReturn';
+  const isVend = type === 'VendorReturn';
+
+  // Read items from the visible field
+  const itemsVal = isCust
+    ? parseInt(document.getElementById('f-items-solo').value)||0
+    : parseInt(document.getElementById('f-items').value)||0;
+
+  // Read arrived from the visible field
+  const arrivedVal = isVend
+    ? document.getElementById('f-arrived-solo').value
+    : document.getElementById('f-arrived').value;
+
+  const entry = {
+    id:         editingId || Date.now(),
+    po,
+    type,
+    status:     document.getElementById('f-status').value,
+    vendor:     document.getElementById('f-vendor').value.trim(),
+    carrier:    isCust ? '' : document.getElementById('f-carrier').value.trim(),
+    job:        isCust ? document.getElementById('f-job').value.trim() : '',
+    items:      itemsVal,
+    expected:   isVend ? '' : document.getElementById('f-expected').value,
+    arrived:    arrivedVal,
+    material:   document.getElementById('f-material').value,
+    notes:      document.getElementById('f-notes').value.trim(),
+    priority:   existing ? existing.priority : false,
+    statusLog:  existing ? existing.statusLog : { [document.getElementById('f-status').value]: new Date().toISOString() },
+  };
+  if(editingId) {
+    const idx = records.findIndex(x => x.id===editingId);
+    if(idx !== -1) records[idx] = entry;
+  } else {
+    records.unshift(entry);
+  }
+  closeModal();
+  render(); renderReturns();
+  await save(entry);
+  toast(editingId ? `${entry.po} updated` : `${entry.po} added`);
+}
+
+// ── Custom confirm dialog (replaces browser confirm) ────────
+let _confirmResolve = null;
+function confirmDialog(msg, okLabel = 'Delete') {
+  return new Promise(resolve => {
+    _confirmResolve = resolve;
+    document.getElementById('confirm-msg').textContent = msg;
+    document.getElementById('confirm-ok').textContent = okLabel;
+    document.getElementById('confirm-overlay').style.display = 'flex';
+  });
+}
+function resolveConfirm(val) {
+  document.getElementById('confirm-overlay').style.display = 'none';
+  if(_confirmResolve) { _confirmResolve(val); _confirmResolve = null; }
+}
+document.getElementById('confirm-overlay').addEventListener('click', e => {
+  if(e.target === e.currentTarget) resolveConfirm(false);
+});
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function toastWithUndo(msg, undoFn) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const txt = document.createTextNode(msg + ' ');
+  el.appendChild(txt);
+  const btn = document.createElement('button');
+  btn.className = 'toast-undo';
+  btn.textContent = 'Undo';
+  let undone = false;
+  btn.onclick = () => {
+    if(undone) return;
+    undone = true;
+    undoFn();
+    el.remove();
+    toast('Undone');
+  };
+  el.appendChild(btn);
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { if(!undone) el.remove(); }, 5000);
+}
+
+// ── View switching ──────────────────────────────────────────
+function showView(view) {
+  document.getElementById('home-view').style.display        = view === 'home'      ? '' : 'none';
+  document.querySelector('main').style.display              = view === 'dashboard' ? '' : 'none';
+  document.getElementById('returns-view').style.display     = view === 'returns'   ? '' : 'none';
+  document.getElementById('reports-view').style.display     = view === 'reports'   ? '' : 'none';
+  document.getElementById('todo-view').style.display        = view === 'todo'      ? '' : 'none';
+  document.getElementById('refill-view').style.display      = view === 'refill'    ? '' : 'none';
+  document.getElementById('nav-home').classList.toggle('active',      view === 'home');
+  document.getElementById('nav-dashboard').classList.toggle('active', view === 'dashboard');
+  document.getElementById('nav-returns').classList.toggle('active',   view === 'returns');
+  document.getElementById('nav-reports').classList.toggle('active',   view === 'reports');
+  document.getElementById('nav-todo').classList.toggle('active',      view === 'todo');
+  document.getElementById('nav-refill').classList.toggle('active',    view === 'refill');
+  if(view === 'reports') renderReports();
+  if(view === 'returns') renderReturns();
+  if(view === 'todo') loadTodos();
+  if(view === 'refill') loadRefills();
+  if(view === 'home') renderOverview();
+}
+
+// ── Reports engine ──────────────────────────────────────────
+function daysInStage(r, stage) {
+  const log = r.statusLog || {};
+  const stages = getStatuses(r);
+  const si = stages.indexOf(stage);
+  if(si < 0) return null;
+  const enteredAt = log[stage] ? new Date(log[stage]) : null;
+  if(!enteredAt) return null;
+  const nextStage = stages[si+1];
+  const exitedAt = nextStage && log[nextStage] ? new Date(log[nextStage]) : null;
+  if(exitedAt) return Math.max(0, Math.round((exitedAt - enteredAt) / 86400000));
+  if(r.status === stage) return Math.round((new Date() - enteredAt) / 86400000);
+  return null;
+}
+
+function totalDays(r) {
+  const log = r.statusLog || {};
+  const stages = getStatuses(r);
+  const lastStage = stages[stages.length-1];
+  const start = r.arrived ? new Date(r.arrived) : null;
+  const end   = log[lastStage] ? new Date(log[lastStage]) : null;
+  if(!start) return null;
+  return Math.max(0, Math.round(((end || new Date()) - start) / 86400000));
+}
+
+function avgOf(arr) {
+  const valid = arr.filter(x => x !== null && x !== undefined);
+  if(!valid.length) return null;
+  return Math.round(valid.reduce((s,x) => s+x, 0) / valid.length);
+}
+
+let rptRangeMode = 'all'; // 'all' | '30' | '60' | '90' | 'custom'
+
+function setPreset(btn) {
+  rptRangeMode = btn.dataset.val;
+  document.querySelectorAll('.rpt-preset').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const customDiv = document.getElementById('rpt-custom-range');
+  customDiv.style.display = rptRangeMode === 'custom' ? 'flex' : 'none';
+  if(rptRangeMode === 'custom') {
+    // default to last 30 days if fields are empty
+    const today = new Date().toISOString().slice(0,10);
+    const ago30 = new Date(Date.now() - 30*86400000).toISOString().slice(0,10);
+    if(!document.getElementById('rpt-from').value) document.getElementById('rpt-from').value = ago30;
+    if(!document.getElementById('rpt-to').value)   document.getElementById('rpt-to').value   = today;
+  }
+  renderReports();
+}
+
+function getFilteredCompleted() {
+  const typeFilter = document.getElementById('rpt-material')?.value || '';
+
+  let fromDate = null, toDate = null;
+
+  if(rptRangeMode === 'custom') {
+    const f = document.getElementById('rpt-from')?.value;
+    const t = document.getElementById('rpt-to')?.value;
+    if(f) fromDate = new Date(f);
+    if(t) { toDate = new Date(t); toDate.setHours(23,59,59,999); }
+  } else if(rptRangeMode !== 'all') {
+    fromDate = new Date(Date.now() - parseInt(rptRangeMode) * 86400000);
+  }
+
+  return records.filter(r => {
+    if(!isFinalStatus(r)) return false;
+    if(typeFilter === 'POs') {
+      if(r.type !== 'PO' && r.type !== 'Transfer' && r.type) return false;
+    } else if(typeFilter === 'Returns') {
+      if(r.type !== 'CustomerReturn' && r.type !== 'VendorReturn') return false;
+    }
+    const finalStatus = getStatuses(r).slice(-1)[0];
+    const completedAt = r.statusLog?.[finalStatus] ? new Date(r.statusLog[finalStatus]) : null;
+    if(fromDate && completedAt && completedAt < fromDate) return false;
+    if(toDate   && completedAt && completedAt > toDate)   return false;
+    return true;
+  });
+}
+
+let rptTimelineOpen = true;
+function toggleRptTimeline() {
+  rptTimelineOpen = !rptTimelineOpen;
+  document.getElementById('rpt-timelines').style.display = rptTimelineOpen ? '' : 'none';
+  document.getElementById('rpt-timeline-toggle').classList.toggle('open', rptTimelineOpen);
+}
+
+function renderReports() {
+  const completed = getFilteredCompleted();
+  const ACTIVE_STAGES = ['Incoming','Unverified','Verified'];
+  const STAGE_LABELS = { Incoming:'Incoming', Unverified:'Unverified', Verified:'Verified / not put away' };
+
+  // Summary cards
+  const avgTotal = avgOf(completed.map(r => totalDays(r)));
+  const avgStages = {};
+  ACTIVE_STAGES.forEach(s => { avgStages[s] = avgOf(completed.map(r => daysInStage(r, s))); });
+  const summaryEl = document.getElementById('rpt-summary');
+  summaryEl.innerHTML = `
+    <div class="rpt-card"><div class="rpt-card-label">Orders analysed</div><div class="rpt-card-val">${completed.length}</div><div class="rpt-card-sub">completed</div></div>
+    <div class="rpt-card"><div class="rpt-card-label">Avg total days</div><div class="rpt-card-val">${avgTotal !== null ? avgTotal+'d' : '—'}</div><div class="rpt-card-sub">Arrived → Complete</div></div>
+    <div class="rpt-card"><div class="rpt-card-label">Avg unverified</div><div class="rpt-card-val">${avgStages.Unverified !== null ? avgStages.Unverified+'d' : '—'}</div><div class="rpt-card-sub">Unverified → Verified</div></div>
+    <div class="rpt-card"><div class="rpt-card-label">Avg put up</div><div class="rpt-card-val">${avgStages.Verified !== null ? avgStages.Verified+'d' : '—'}</div><div class="rpt-card-sub">Verified → Complete</div></div>
+  `;
+
+  // Bar chart
+  const barEl = document.getElementById('rpt-bar-chart');
+  if(completed.length === 0) {
+    barEl.innerHTML = '<div class="rpt-no-data">No completed orders in this range yet.</div>';
+  } else {
+    const maxDays = Math.max(1, ...ACTIVE_STAGES.map(s => avgStages[s] || 0));
+    const colors = { Incoming:'c-incoming', Unverified:'c-unverified', Verified:'c-verified' };
+    barEl.innerHTML = ACTIVE_STAGES.map(s => {
+      const days = avgStages[s];
+      const pct = days !== null ? Math.max(4, Math.round((days / maxDays) * 100)) : 0;
+      return `<div class="rpt-bar-row">
+        <div class="rpt-bar-label">${STAGE_LABELS[s]}</div>
+        <div class="rpt-bar-track">
+          <div class="rpt-bar-fill ${colors[s]}" style="width:${pct}%">
+            <span>${days !== null ? days+'d avg' : '—'}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Vendor table
+  const vendorMap = {};
+  completed.forEach(r => {
+    const v = r.vendor || 'Unknown';
+    if(!vendorMap[v]) vendorMap[v] = [];
+    vendorMap[v].push(r);
+  });
+  const vendorRows = Object.entries(vendorMap)
+    .map(([v, rs]) => ({ vendor: v, count: rs.length, avg: avgOf(rs.map(r => totalDays(r))) }))
+    .sort((a,b) => (b.avg||0) - (a.avg||0));
+
+  const vTable = document.getElementById('rpt-vendor-table');
+  if(vendorRows.length === 0) {
+    vTable.innerHTML = '<tr><td colspan="3" style="padding:1rem;color:var(--text-3);font-style:italic;font-size:13px;">No data yet.</td></tr>';
+  } else {
+    vTable.innerHTML = `<thead><tr><th>Vendor</th><th>Orders</th><th>Avg days to complete</th></tr></thead><tbody>`
+      + vendorRows.map(v => `<tr>
+          <td>${v.vendor}</td>
+          <td class="rpt-days">${v.count}</td>
+          <td><span class="rpt-days">${v.avg !== null ? v.avg+'d' : '—'}</span></td>
+        </tr>`).join('')
+      + `</tbody>`;
+  }
+
+  // Individual timelines
+  const tlEl = document.getElementById('rpt-timelines');
+  if(completed.length === 0) {
+    tlEl.innerHTML = '<div class="rpt-no-data" style="padding:1rem 0;">No completed orders to show yet.</div>';
+    return;
+  }
+  const sorted = [...completed].sort((a,b) => {
+    const getFinal = r => { const s = getStatuses(r); return r.statusLog?.[s[s.length-1]] || ''; };
+    return getFinal(b).localeCompare(getFinal(a));
+  });
+  const stageColors = { Incoming:'s-incoming', Unverified:'s-unverified', Verified:'s-verified', Received:'s-incoming', Inspected:'s-verified', Restocked:'s-active', 'Getting RMA':'s-incoming', Staged:'s-unverified', Shipped:'s-verified' };
+  const maxForScale = Math.max(1, ...sorted.map(r => totalDays(r) || 0));
+
+  tlEl.innerHTML = sorted.slice(0, 20).map(r => {
+    const total = totalDays(r);
+    const stages = getStatuses(r);
+    const finalStatus = stages[stages.length-1];
+    const completedOn = r.statusLog?.[finalStatus] ? fmtDate(r.statusLog[finalStatus].slice(0,10)) : '—';
+    const log = r.statusLog || {};
+    const stageSegments = stages.slice(0,-1).map(s => {
+      const d = daysInStage(r, s);
+      return `<div class="rpt-tl-stage" style="flex:${Math.max(1, d||1)}">
+        <div class="rpt-tl-stage-bar ${stageColors[s]||''}"></div>
+        <div class="rpt-tl-stage-info">
+          <div class="rpt-tl-stage-name">${s}</div>
+          <div class="rpt-tl-stage-days">${d !== null ? d+'d' : '—'}</div>
+          <div class="rpt-tl-stage-date">${log[s] ? fmtDate(log[s].slice(0,10)) : ''}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div class="rpt-timeline-card">
+      <div class="rpt-tl-header">
+        <div>
+          <span class="rpt-tl-po">${r.po}</span>
+          <span class="rpt-tl-meta" style="margin-left:10px;">${r.vendor||''} · ${r.material||''}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="rpt-tl-meta">Completed ${completedOn}</span>
+          <span class="rpt-tl-total">${total !== null ? total+'d total' : '—'}</span>
+        </div>
+      </div>
+      <div class="rpt-tl-stages">${stageSegments}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Returns tab engine ──────────────────────────────────────
+function toggleRetSection(which) {
+  if(which === 'customer') {
+    cretOpen = !cretOpen;
+    document.getElementById('cret-section').style.display = cretOpen ? '' : 'none';
+    document.getElementById('cret-toggle').classList.toggle('open', cretOpen);
+  } else {
+    vretOpen = !vretOpen;
+    document.getElementById('vret-section').style.display = vretOpen ? '' : 'none';
+    document.getElementById('vret-toggle').classList.toggle('open', vretOpen);
+  }
+}
+
+function toggleRetComplete() {
+  retCompleteOpen = !retCompleteOpen;
+  document.getElementById('retcomplete-section').classList.toggle('open', retCompleteOpen);
+  document.getElementById('retcomplete-toggle').classList.toggle('open', retCompleteOpen);
+}
+
+function toggleRetSelectAll(chk) {
+  const retCompleted = records.filter(r => (r.type === 'CustomerReturn' || r.type === 'VendorReturn') && isFinalStatus(r));
+  if(chk.checked) retCompleted.forEach(r => retSelectedIds.add(r.id));
+  else retCompleted.forEach(r => retSelectedIds.delete(r.id));
+  renderReturns();
+}
+
+function toggleRetSelectRow(id, chk) {
+  if(chk.checked) retSelectedIds.add(id);
+  else retSelectedIds.delete(id);
+  updateRetBulkBar();
+  const retCompleted = records.filter(r => (r.type === 'CustomerReturn' || r.type === 'VendorReturn') && isFinalStatus(r));
+  const allChk = document.getElementById('ret-select-all-chk');
+  if(allChk) {
+    allChk.checked = retCompleted.length > 0 && retCompleted.every(r => retSelectedIds.has(r.id));
+    allChk.indeterminate = !allChk.checked && retCompleted.some(r => retSelectedIds.has(r.id));
+  }
+}
+
+function updateRetBulkBar() {
+  const bar = document.getElementById('ret-bulk-bar');
+  const lbl = document.getElementById('ret-bulk-label');
+  if(!bar) return;
+  if(retSelectedIds.size > 0) {
+    bar.classList.add('visible');
+    lbl.textContent = `${retSelectedIds.size} entr${retSelectedIds.size===1?'y':'ies'} selected`;
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+function clearRetSelection() { retSelectedIds.clear(); renderReturns(); }
+
+async function deleteRetSelected() {
+  if(retSelectedIds.size === 0) return;
+  const ids = [...retSelectedIds];
+  const names = ids.map(id => records.find(r=>r.id===id)?.po).filter(Boolean).join(', ');
+  if(!await confirmDialog(`Delete ${ids.length} completed return${ids.length===1?'':'s'}?\n\n${names}\n\nThis cannot be undone.`)) return;
+  records = records.filter(r => !retSelectedIds.has(r.id));
+  ids.forEach(id => { openNotes.delete(id); });
+  retSelectedIds.clear();
+  renderReturns();
+  await deleteManyFromDB(ids);
+  toast(`${ids.length} return${ids.length===1?'':'s'} deleted`);
+}
+
+async function clearAllRetComplete() {
+  const done = records.filter(r => (r.type === 'CustomerReturn' || r.type === 'VendorReturn') && isFinalStatus(r));
+  if(done.length === 0) { toast('No completed returns to clear'); return; }
+  if(!await confirmDialog(`Delete all ${done.length} completed return${done.length===1?'':'s'}? This cannot be undone.`)) return;
+  const ids = done.map(r => r.id);
+  done.forEach(r => { openNotes.delete(r.id); retSelectedIds.delete(r.id); });
+  records = records.filter(r => !ids.includes(r.id));
+  renderReturns();
+  await deleteManyFromDB(ids);
+  toast(`All ${done.length} completed returns cleared`);
+}
+
+function buildReturnRow(r, colCount) {
+  const stale = isStale(r);
+  const final = isFinalStatus(r);
+  const stats = getStatuses(r);
+  const si = stats.indexOf(r.status);
+  const arrHtml = r.arrived ? `<span class="date-val">${fmtDate(r.arrived)}</span>` : '<span style="color:var(--text-3)">—</span>';
+
+  const statusColors = {
+    Incoming:'badge-incoming', Received:'badge-unverified', Inspected:'badge-verified', Restocked:'badge-complete',
+    'Getting RMA':'badge-incoming', Staged:'badge-unverified', Shipped:'badge-complete'
+  };
+  const sc = statusColors[r.status] || 'badge-po';
+  let statusCell = `<span class="badge ${sc}">${r.status}</span>`;
+  if(stale) statusCell += `<span class="stale-pill" title="Over 2 weeks in ${r.status}">⚠ ${daysSince(r.arrived)}d</span>`;
+
+  const advBtn = !final
+    ? `<button class="btn-action btn-advance" onclick="advance(${r.id})">→ ${stats[si+1]}</button>`
+    : `<button class="btn-action btn-complete-done" disabled>✓ Done</button>`;
+
+  const mainRow = `<tr class="main-row${stale?' stale-row':''}${r.priority?' priority-row':''}">
+    <td style="text-align:center;">
+      <button class="star-btn${r.priority?' starred':''}" onclick="togglePriority(${r.id})" title="${r.priority?'Remove priority':'Mark as priority'}">&#9733;</button>
+    </td>
+    <td><span class="po-num">${r.po}</span></td>
+    <td>${r.vendor||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${r.carrier||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${buildMaterialBadge(r)}</td>
+    <td>${arrHtml}</td>
+    <td style="font-family:var(--mono);font-size:12px;text-align:center;">${r.items||'—'}</td>
+    <td>${statusCell}</td>
+    <td>${buildNotesToggle(r)}</td>
+    <td><div class="actions-cell">${advBtn}<button class="btn-action" onclick="editRecord(${r.id})">Edit</button><button class="btn-action btn-delete" onclick="deleteRecord(${r.id})">✕</button></div></td>
+  </tr>${buildNoteExpandRow(r, colCount)}`;
+  return mainRow;
+}
+
+// Customer return rows include Expected column (11 cols)
+function buildCustReturnRow(r) {
+  const stale = isStale(r);
+  const final = isFinalStatus(r);
+  const stats = getStatuses(r);
+  const si = stats.indexOf(r.status);
+  const expHtml = r.expected ? `<span class="date-val">${fmtDate(r.expected)}</span>` : '<span style="color:var(--text-3)">—</span>';
+  const arrHtml = r.arrived ? `<span class="date-val">${fmtDate(r.arrived)}</span>` : '<span style="color:var(--text-3)">—</span>';
+  const statusColors = {
+    Incoming:'badge-incoming', Received:'badge-unverified', Inspected:'badge-verified', Restocked:'badge-complete'
+  };
+  const sc = statusColors[r.status] || 'badge-po';
+  let statusCell = `<span class="badge ${sc}">${r.status}</span>`;
+  if(stale) statusCell += `<span class="stale-pill" title="Over 2 weeks in ${r.status}">⚠ ${daysSince(r.arrived)}d</span>`;
+  const advBtn = !final
+    ? `<button class="btn-action btn-advance" onclick="advance(${r.id})">→ ${stats[si+1]}</button>`
+    : `<button class="btn-action btn-complete-done" disabled>✓ Done</button>`;
+  return `<tr class="main-row${stale?' stale-row':''}${r.priority?' priority-row':''}">
+    <td style="text-align:center;">
+      <button class="star-btn${r.priority?' starred':''}" onclick="togglePriority(${r.id})" title="${r.priority?'Remove priority':'Mark as priority'}">&#9733;</button>
+    </td>
+    <td><span class="po-num">${r.po}</span></td>
+    <td>${r.vendor||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${r.carrier||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${buildMaterialBadge(r)}</td>
+    <td>${expHtml}</td>
+    <td>${arrHtml}</td>
+    <td style="font-family:var(--mono);font-size:12px;text-align:center;">${r.items||'—'}</td>
+    <td>${statusCell}</td>
+    <td>${buildNotesToggle(r)}</td>
+    <td><div class="actions-cell">${advBtn}<button class="btn-action" onclick="editRecord(${r.id})">Edit</button><button class="btn-action btn-delete" onclick="deleteRecord(${r.id})">✕</button></div></td>
+  </tr>${buildNoteExpandRow(r, 11)}`;
+}
+
+function buildRetCompleteRow(r) {
+  const isChecked = retSelectedIds.has(r.id);
+  const arrHtml = r.arrived ? `<span class="date-val">${fmtDate(r.arrived)}</span>` : '<span style="color:var(--text-3)">—</span>';
+  const typeLabel = r.type === 'CustomerReturn' ? 'Customer' : 'Vendor';
+  const typeBadge = r.type === 'CustomerReturn'
+    ? `<span class="badge badge-return">Customer</span>`
+    : `<span class="badge badge-po">Vendor</span>`;
+  return `<tr class="main-row${isChecked?' selected-row':''}">
+    <td style="text-align:center;"><input type="checkbox" class="row-checkbox" ${isChecked?'checked':''} onchange="toggleRetSelectRow(${r.id}, this)"></td>
+    <td><span class="po-num">${r.po}</span></td>
+    <td>${typeBadge}</td>
+    <td>${r.vendor||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${r.carrier||'<span style="color:var(--text-3)">—</span>'}</td>
+    <td>${buildMaterialBadge(r)}</td>
+    <td>${arrHtml}</td>
+    <td style="font-family:var(--mono);font-size:12px;text-align:center;">${r.items||'—'}</td>
+    <td><span class="badge badge-complete">${r.status}</span></td>
+    <td>${buildNotesToggle(r)}</td>
+    <td><div class="actions-cell"><button class="btn-action" onclick="editRecord(${r.id})">Edit</button><button class="btn-action btn-delete" onclick="deleteRecord(${r.id})">✕</button></div></td>
+  </tr>${buildNoteExpandRow(r, 11)}`;
+}
+
+function buildReturnCards(list, wrapId) {
+  const el = document.getElementById(wrapId);
+  if(!el) return;
+  if(list.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = list.map(r => {
+    const stale = isStale(r);
+    const final = isFinalStatus(r);
+    const stats = getStatuses(r);
+    const si = stats.indexOf(r.status);
+    const statusColors = {
+      Incoming:'badge-incoming', Received:'badge-unverified', Inspected:'badge-verified', Restocked:'badge-complete',
+      'Getting RMA':'badge-incoming', Staged:'badge-unverified', Shipped:'badge-complete'
+    };
+    const sc = statusColors[r.status] || 'badge-po';
+    const advBtn = !final
+      ? `<button class="btn-advance-card" onclick="advance(${r.id})">→ ${stats[si+1]}</button>`
+      : `<button disabled style="opacity:0.4;">✓ Done</button>`;
+    const notesHtml = r.notes ? `<div class="po-card-notes">${r.notes.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : '';
+    return `<div class="po-card${stale?' stale-card':''}${r.priority?' priority-card':''}">
+      <div class="po-card-header">
+        <button class="star-btn${r.priority?' starred':''}" onclick="togglePriority(${r.id})" style="font-size:18px;background:none;border:none;cursor:pointer;color:${r.priority?'#D4930A':'#D0CCC6'};padding:0;flex-shrink:0;">★</button>
+        <span class="po-card-po">${r.po}</span>
+        <span class="badge ${sc}">${r.status}</span>
+        ${stale ? `<span class="stale-pill">⚠ ${daysSince(r.arrived)}d</span>` : ''}
+      </div>
+      <div class="po-card-meta">
+        ${r.vendor ? `<span>🏢 ${r.vendor}</span>` : ''}
+        ${r.material ? `<span>${buildMaterialBadge(r)}</span>` : ''}
+        ${r.arrived  ? `<span>📦 Arr: ${fmtDate(r.arrived)}</span>` : ''}
+        ${r.expected ? `<span>📅 Exp: ${fmtDate(r.expected)}</span>` : ''}
+        ${r.carrier  ? `<span>🚚 ${r.carrier}</span>` : ''}
+        ${r.items    ? `<span>📋 ${r.items} items</span>` : ''}
+      </div>
+      <div class="po-card-actions">
+        ${advBtn}
+        <button onclick="editRecord(${r.id})">Edit</button>
+        <button onclick="deleteRecord(${r.id})" style="color:var(--red);border-color:var(--red-bg);">✕</button>
+      </div>
+      ${notesHtml}
+    </div>`;
+  }).join('');
+}
+
+function renderReturns() {
+  const q = (document.getElementById('ret-search')?.value || '').toLowerCase();
+  const rm = document.getElementById('ret-filter-material')?.value || '';
+  const matchR = r => {
+    if(rm && r.material !== rm) return false;
+    return !q || [r.po,r.vendor,r.carrier,r.notes].join(' ').toLowerCase().includes(q);
+  };
+
+  const custActive    = records.filter(r => r.type === 'CustomerReturn' && !isFinalStatus(r) && matchR(r));
+  const vendActive    = records.filter(r => r.type === 'VendorReturn'   && !isFinalStatus(r) && matchR(r));
+  const retCompleted  = records.filter(r => (r.type === 'CustomerReturn' || r.type === 'VendorReturn') && isFinalStatus(r) && matchR(r));
+
+  const sortedCust  = applyColSort(custActive,   cretColSort,        'cret');
+  const sortedVend  = applyColSort(vendActive,   vretColSort,        'vret');
+  const sortedDone  = applyColSort(retCompleted, retCompleteColSort, 'retcomplete');
+
+  // Metrics
+  const staleCount = [...custActive, ...vendActive].filter(r => isStale(r)).length;
+  document.getElementById('rm-customer').textContent    = records.filter(r => r.type === 'CustomerReturn' && !isFinalStatus(r)).length;
+  document.getElementById('rm-vendor').textContent      = records.filter(r => r.type === 'VendorReturn'   && !isFinalStatus(r)).length;
+  document.getElementById('rm-stale').textContent       = staleCount;
+  document.getElementById('rm-complete').textContent    = retCompleted.length;
+  document.getElementById('cret-count').textContent     = custActive.length;
+  document.getElementById('vret-count').textContent     = vendActive.length;
+  document.getElementById('rm-complete-count').textContent = retCompleted.length;
+
+  // Customer returns table
+  const cretEl = document.getElementById('cret-body');
+  if(cretEl) cretEl.innerHTML = sortedCust.length
+    ? sortedCust.map(r => buildCustReturnRow(r)).join('')
+    : `<tr><td colspan="11"><div class="empty-state"><div class="empty-icon">📦</div>No customer returns</div></td></tr>`;
+
+  // Vendor returns table
+  const vretEl = document.getElementById('vret-body');
+  if(vretEl) vretEl.innerHTML = sortedVend.length
+    ? sortedVend.map(r => buildReturnRow(r, 10)).join('')
+    : `<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📦</div>No vendor returns</div></td></tr>`;
+
+  // Completed returns table
+  const doneEl = document.getElementById('retcomplete-body');
+  if(doneEl) doneEl.innerHTML = sortedDone.length
+    ? sortedDone.map(r => buildRetCompleteRow(r)).join('')
+    : `<tr><td colspan="11"><div class="empty-state"><div class="empty-icon">✓</div>No completed returns</div></td></tr>`;
+
+  // Select-all sync
+  const allChk = document.getElementById('ret-select-all-chk');
+  if(allChk) {
+    allChk.checked = retCompleted.length > 0 && retCompleted.every(r => retSelectedIds.has(r.id));
+    allChk.indeterminate = !allChk.checked && retCompleted.some(r => retSelectedIds.has(r.id));
+  }
+  updateRetBulkBar();
+
+  // Mobile cards
+  buildReturnCards(sortedCust, 'cret-cards-wrap');
+  buildReturnCards(sortedVend, 'vret-cards-wrap');
+}
+
+// ── Refill engine ────────────────────────────────────────────
+const REFILL_TABLE = `${SUPA_URL}/rest/v1/refills`;
+let refills = [];
+let refillCompletedOpen = false;
+
+async function loadRefills() {
+  try {
+    const res = await fetch(`${REFILL_TABLE}?select=*&order=id.desc`, { headers: HEADERS });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    refills = await res.json();
+  } catch(e) {
+    console.error('Refill load failed:', e);
+    refills = [];
+  }
+  renderRefills();
+}
+
+async function upsertRefill(r) {
+  try {
+    await fetch(REFILL_TABLE, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: r.id, item: r.item, location: r.location, notes: r.notes, done: r.done, added: r.added }),
+    });
+  } catch(e) { console.error('Refill upsert failed:', e); }
+}
+
+async function deleteRefillFromDB(id) {
+  try {
+    await fetch(`${REFILL_TABLE}?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
+  } catch(e) { console.error('Refill delete failed:', e); }
+}
+
+async function addRefill() {
+  const item = document.getElementById('refill-item').value.trim();
+  const location = document.getElementById('refill-location').value.trim();
+  const notes = document.getElementById('refill-notes').value.trim();
+  if(!item) { document.getElementById('refill-item').focus(); return; }
+  const r = {
+    id: Date.now(),
+    item,
+    location,
+    notes,
+    done: false,
+    added: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })
+  };
+  refills.unshift(r);
+  document.getElementById('refill-item').value = '';
+  document.getElementById('refill-location').value = '';
+  document.getElementById('refill-notes').value = '';
+  renderRefills();
+  await upsertRefill(r);
+  toast(`Refill request added: ${item}`);
+}
+
+async function toggleRefill(id) {
+  const r = refills.find(x => x.id === id);
+  if(!r) return;
+  r.done = !r.done;
+  renderRefills();
+  await upsertRefill(r);
+}
+
+async function deleteRefill(id) {
+  if(!await confirmDialog('Remove this refill request?', 'Remove')) return;
+  refills = refills.filter(x => x.id !== id);
+  renderRefills();
+  await deleteRefillFromDB(id);
+}
+
+async function clearRefillCompleted() {
+  const done = refills.filter(r => r.done);
+  if(done.length === 0) { toast('No restocked items to clear'); return; }
+  if(!await confirmDialog(`Clear ${done.length} restocked item${done.length===1?'':'s'}?`, 'Clear')) return;
+  const ids = done.map(r => r.id);
+  refills = refills.filter(r => !r.done);
+  renderRefills();
+  try {
+    await fetch(`${REFILL_TABLE}?id=in.(${ids.join(',')})`, { method: 'DELETE', headers: HEADERS });
+  } catch(e) { console.error('Clear refills failed:', e); }
+  toast(`${done.length} item${done.length===1?'':'s'} cleared`);
+}
+
+function toggleRefillCompleted() {
+  refillCompletedOpen = !refillCompletedOpen;
+  document.getElementById('refill-completed-list').classList.toggle('open', refillCompletedOpen);
+  document.getElementById('refill-completed-toggle').classList.toggle('open', refillCompletedOpen);
+}
+
+let editingRefillId = null;
+
+function startEditRefill(id) {
+  editingRefillId = id;
+  renderRefills();
+  setTimeout(() => {
+    const el = document.getElementById(`refill-edit-item-${id}`);
+    if(el) { el.focus(); el.select(); }
+  }, 0);
+}
+
+async function saveEditRefill(id) {
+  const r = refills.find(x => x.id === id);
+  if(!r) return;
+  const item = document.getElementById(`refill-edit-item-${id}`)?.value.trim();
+  const location = document.getElementById(`refill-edit-loc-${id}`)?.value.trim();
+  const notes = document.getElementById(`refill-edit-notes-${id}`)?.value.trim();
+  if(!item) return;
+  r.item = item;
+  r.location = location || '';
+  r.notes = notes || '';
+  editingRefillId = null;
+  renderRefills();
+  await upsertRefill(r);
+}
+
+function cancelEditRefill() {
+  editingRefillId = null;
+  renderRefills();
+}
+
+function buildRefillCard(r) {
+  const isEditing = editingRefillId === r.id;
+
+  if(isEditing) {
+    return `<div style="display:flex; align-items:flex-start; gap:12px; padding:14px 16px; background:var(--surface); border:1px solid var(--blue); border-radius:var(--radius-lg); box-shadow:0 0 0 3px rgba(26,95,168,0.1);">
+      <input type="checkbox" disabled style="margin-top:3px; width:16px; height:16px; flex-shrink:0; opacity:0.3;">
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:7px;">
+        <input id="refill-edit-item-${r.id}" type="text" value="${r.item.replace(/"/g,'&quot;')}" placeholder="Item / product name *"
+          style="height:34px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius); font-family:var(--font); font-size:13px; color:var(--text); background:var(--bg);"
+          onkeydown="if(event.key==='Enter') document.getElementById('refill-edit-loc-${r.id}').focus();">
+        <input id="refill-edit-loc-${r.id}" type="text" value="${(r.location||'').replace(/"/g,'&quot;')}" placeholder="Location (bin, aisle, shelf…)"
+          style="height:34px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius); font-family:var(--font); font-size:13px; color:var(--text); background:var(--bg);"
+          onkeydown="if(event.key==='Enter') document.getElementById('refill-edit-notes-${r.id}').focus();">
+        <input id="refill-edit-notes-${r.id}" type="text" value="${(r.notes||'').replace(/"/g,'&quot;')}" placeholder="Notes"
+          style="height:34px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius); font-family:var(--font); font-size:13px; color:var(--text); background:var(--bg);"
+          onkeydown="if(event.key==='Enter') saveEditRefill(${r.id}); if(event.key==='Escape') cancelEditRefill();">
+        <div style="display:flex; gap:8px;">
+          <button onclick="saveEditRefill(${r.id})" style="height:30px; padding:0 14px; background:var(--text); color:white; border:none; border-radius:var(--radius); font-family:var(--font); font-size:12px; font-weight:500; cursor:pointer;">Save</button>
+          <button onclick="cancelEditRefill()" style="height:30px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius); background:none; font-family:var(--font); font-size:12px; color:var(--text-2); cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div style="display:flex; align-items:flex-start; gap:12px; padding:14px 16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow); opacity:${r.done?'0.5':'1'};">
+    <input type="checkbox" ${r.done?'checked':''} onchange="toggleRefill(${r.id})" style="margin-top:3px; width:16px; height:16px; cursor:pointer; accent-color:var(--green); flex-shrink:0;">
+    <div style="flex:1; min-width:0;">
+      <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:14px; font-weight:500; color:var(--text); ${r.done?'text-decoration:line-through; color:var(--text-3);':''}">${r.item.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>
+        ${r.location ? `<span style="font-size:12px; color:var(--blue); font-family:var(--mono); background:var(--blue-bg); padding:1px 7px; border-radius:20px;">${r.location.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>` : ''}
+      </div>
+      ${r.notes ? `<div style="font-size:12px; color:var(--text-2); margin-top:4px; line-height:1.4;">${r.notes.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : ''}
+      <div style="font-size:11px; color:var(--text-3); margin-top:4px;">Added ${r.added}</div>
+    </div>
+    ${!r.done ? `<button onclick="startEditRefill(${r.id})" style="background:none; border:none; cursor:pointer; color:var(--text-3); font-size:12px; padding:2px 6px; flex-shrink:0; font-family:var(--font);" title="Edit">Edit</button>` : ''}
+    <button onclick="deleteRefill(${r.id})" style="background:none; border:none; cursor:pointer; color:var(--text-3); font-size:14px; padding:2px 4px; flex-shrink:0;" title="Remove">✕</button>
+  </div>`;
+}
+
+function renderRefills() {
+  const active = refills.filter(r => !r.done);
+  const done   = refills.filter(r => r.done);
+
+  const listEl   = document.getElementById('refill-list');
+  const emptyEl  = document.getElementById('refill-empty');
+  const doneSec  = document.getElementById('refill-completed-section');
+  const doneChip = document.getElementById('refill-completed-count');
+  const doneEl   = document.getElementById('refill-completed-list');
+  if(!listEl) return;
+
+  listEl.innerHTML = active.length
+    ? active.map(r => buildRefillCard(r)).join('')
+    : '';
+  emptyEl.style.display = active.length === 0 && done.length === 0 ? '' : 'none';
+
+  doneSec.style.display = done.length > 0 ? '' : 'none';
+  if(doneChip) doneChip.textContent = done.length;
+  if(doneEl) doneEl.innerHTML = done.map(r => buildRefillCard(r)).join('');
+}
+
+// Enter key on refill notes submits
+document.getElementById('refill-notes')?.addEventListener('keydown', e => {
+  if(e.key === 'Enter') addRefill();
+});
+document.getElementById('refill-item')?.addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('refill-location').focus();
+});
+document.getElementById('refill-location')?.addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('refill-notes').focus();
+});
+
+// ── Home overview ────────────────────────────────────────────
+const dashOpenNotes = new Set();
+function toggleDashNotes(id) {
+  if(dashOpenNotes.has(id)) dashOpenNotes.delete(id);
+  else dashOpenNotes.add(id);
+  renderOverview();
+}
+
+function renderOverview() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayStr = today.toISOString().slice(0,10);
+
+  const EMPTY = (msg) => `<div style="padding:14px 16px;font-size:12px;color:var(--text-3);font-style:italic;">${msg}</div>`;
+  const BADGE = (text, bg, color) => `<span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:${bg};color:${color};white-space:nowrap;">${text}</span>`;
+  const MONO  = (text) => `<span style="font-family:var(--mono);font-size:12px;color:var(--text-3);">${text}</span>`;
+
+  // Builds a row with optional notes toggle for records (POs/returns)
+  function RECORD_ROW(r, cols) {
+    const open = dashOpenNotes.has(r.id);
+    const hasNotes = r.notes && r.notes.trim();
+    const notesBtn = `<button onclick="toggleDashNotes(${r.id})" style="background:none;border:1px solid var(--border-strong);border-radius:var(--radius);font-family:var(--font);font-size:11px;color:${open?'var(--blue)':'var(--text-3)'};cursor:pointer;padding:2px 8px;white-space:nowrap;flex-shrink:0;">${open?'▲':'▼'} Notes</button>`;
+    const noteRow = open ? `<div style="padding:8px 16px 10px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-2);line-height:1.5;">${hasNotes ? r.notes.replace(/&/g,'&amp;').replace(/</g,'&lt;') : '<span style="color:var(--text-3);font-style:italic;">No notes</span>'}</div>` : '';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:${open?'none':'1px solid var(--border)'};font-size:13px;">${cols}${notesBtn}</div>${noteRow}${open?'<div style="border-bottom:1px solid var(--border);"></div>':''}`;
+  }
+
+  // Builds a row with notes toggle for refills
+  function REFILL_ROW(r, cols) {
+    const key = `refill-${r.id}`;
+    const open = dashOpenNotes.has(key);
+    const hasNotes = r.notes && r.notes.trim();
+    const notesBtn = `<button onclick="toggleDashNotes('${key}')" style="background:none;border:1px solid var(--border-strong);border-radius:var(--radius);font-family:var(--font);font-size:11px;color:${open?'var(--blue)':'var(--text-3)'};cursor:pointer;padding:2px 8px;white-space:nowrap;flex-shrink:0;">${open?'▲':'▼'} Notes</button>`;
+    const noteRow = open ? `<div style="padding:8px 16px 10px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-2);line-height:1.5;">${hasNotes ? r.notes.replace(/&/g,'&amp;').replace(/</g,'&lt;') : '<span style="color:var(--text-3);font-style:italic;">No notes</span>'}</div>` : '';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:${open?'none':'1px solid var(--border)'};font-size:13px;">${cols}${notesBtn}</div>${noteRow}${open?'<div style="border-bottom:1px solid var(--border);"></div>':''}`;
+  }
+
+  // Builds a row with notes toggle for todos
+  function TODO_ROW(t, cols) {
+    const key = `todo-${t.id}`;
+    const open = dashOpenNotes.has(key);
+    const hasNotes = t.text && t.text.trim();
+    return `<div style="display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px;">${cols}</div>`;
+  }
+
+  // ── Incoming POs with expected date within 4 days ──
+  const fourDaysOut = new Date(today); fourDaysOut.setDate(today.getDate()+4);
+  const fourDaysOutStr = fourDaysOut.toISOString().slice(0,10);
+  const incoming = records.filter(r =>
+    (r.type === 'PO' || r.type === 'Transfer' || !r.type) &&
+    r.status === 'Incoming' &&
+    r.expected && r.expected <= fourDaysOutStr
+  ).sort((a,b) => a.expected.localeCompare(b.expected));
+
+  const inEl = document.getElementById('dash-incoming');
+  if(inEl) inEl.innerHTML = incoming.length ? incoming.map(r => {
+    const daysAway = Math.ceil((new Date(r.expected) - today) / 86400000);
+    const dayLabel = daysAway < 0 ? 'Overdue' : daysAway === 0 ? 'Today' : `In ${daysAway}d`;
+    const matBadge = r.material ? BADGE(r.material, 'var(--surface-2)', 'var(--text-2)') : '';
+    return RECORD_ROW(r, `<span style="font-weight:500;flex:1;">${r.po}</span>${MONO(r.vendor||'')}${matBadge}${MONO('Expected: '+fmtDate(r.expected))}${MONO(dayLabel)}`);
+  }).join('') : EMPTY('No incoming POs expected within 4 days');
+
+  // ── Unverified > 3 days ──
+  const verify = records.filter(r =>
+    (r.type === 'PO' || r.type === 'Transfer' || !r.type) &&
+    r.status === 'Unverified' && r.arrived &&
+    (new Date() - new Date(r.arrived)) / 86400000 > 3
+  ).sort((a,b) => new Date(a.arrived) - new Date(b.arrived));
+
+  const verEl = document.getElementById('dash-verify');
+  if(verEl) verEl.innerHTML = verify.length ? verify.map(r => {
+    const days = Math.floor((new Date() - new Date(r.arrived)) / 86400000);
+    const dayBg    = days >= 7 ? 'var(--red-bg)'   : days >= 5 ? 'var(--amber-bg)'   : 'var(--surface-2)';
+    const dayColor = days >= 7 ? 'var(--red-text)'  : days >= 5 ? 'var(--amber-text)' : 'var(--text-2)';
+    const dayBadge = `<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:${dayBg};color:${dayColor};font-family:var(--mono);white-space:nowrap;">${days}d here</span>`;
+    const matBadge = r.material ? BADGE(r.material, 'var(--surface-2)', 'var(--text-2)') : '';
+    return RECORD_ROW(r, `<span style="font-weight:500;flex:1;">${r.po}</span>${MONO(r.vendor||'')}${matBadge}${MONO('Arrived: '+fmtDate(r.arrived))}${dayBadge}`);
+  }).join('') : EMPTY('No POs sitting in Unverified over 3 days ✓');
+
+  // ── Verified / not put away > 3 days ──
+  const putaway = records.filter(r =>
+    (r.type === 'PO' || r.type === 'Transfer' || !r.type) &&
+    r.status === 'Verified' && r.arrived &&
+    (new Date() - new Date(r.arrived)) / 86400000 > 3
+  ).sort((a,b) => new Date(a.arrived) - new Date(b.arrived));
+
+  const putEl = document.getElementById('dash-putaway');
+  if(putEl) putEl.innerHTML = putaway.length ? putaway.map(r => {
+    const days = Math.floor((new Date() - new Date(r.arrived)) / 86400000);
+    const dayBg    = days >= 7 ? 'var(--red-bg)'   : days >= 5 ? 'var(--amber-bg)'   : 'var(--surface-2)';
+    const dayColor = days >= 7 ? 'var(--red-text)'  : days >= 5 ? 'var(--amber-text)' : 'var(--text-2)';
+    const dayBadge = `<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:${dayBg};color:${dayColor};font-family:var(--mono);white-space:nowrap;">${days}d here</span>`;
+    const matBadge = r.material ? BADGE(r.material, 'var(--surface-2)', 'var(--text-2)') : '';
+    return RECORD_ROW(r, `<span style="font-weight:500;flex:1;">${r.po}</span>${MONO(r.vendor||'')}${matBadge}${MONO('Arrived: '+fmtDate(r.arrived))}${dayBadge}`);
+  }).join('') : EMPTY('No POs sitting in Verified over 3 days ✓');
+
+  // ── Active returns with status and days here ──
+  const activeReturns = records.filter(r =>
+    (r.type === 'CustomerReturn' || r.type === 'VendorReturn') && !isFinalStatus(r)
+  ).sort((a,b) => new Date(a.arrived||a.id) - new Date(b.arrived||b.id));
+
+  const retEl = document.getElementById('dash-returns');
+  if(retEl) retEl.innerHTML = activeReturns.length ? activeReturns.map(r => {
+    const typeLabel = r.type === 'CustomerReturn' ? 'Customer' : 'Vendor';
+    const typeBadge = BADGE(typeLabel, 'var(--surface-2)', 'var(--text-2)');
+    const statusColorMap = {
+      'Incoming':    ['var(--blue-bg)',   'var(--blue-text)'],
+      'Getting RMA': ['var(--blue-bg)',   'var(--blue-text)'],
+      'Received':    ['var(--amber-bg)',  'var(--amber-text)'],
+      'Staged':      ['var(--amber-bg)',  'var(--amber-text)'],
+      'Inspected':   ['var(--red-bg)',    'var(--red-text)'],
+      'Restocked':   ['var(--green-bg)',  'var(--green-text)'],
+      'Shipped':     ['var(--green-bg)',  'var(--green-text)'],
+    };
+    const [sBg, sColor] = statusColorMap[r.status] || ['var(--surface-2)', 'var(--text-2)'];
+    const statusBadge = BADGE(r.status, sBg, sColor);
+    const daysHere = r.arrived ? Math.floor((new Date() - new Date(r.arrived)) / 86400000) : null;
+    const daysStr = daysHere !== null ? MONO(daysHere+'d here') : '';
+    const matBadge = r.material ? BADGE(r.material, 'var(--surface-2)', 'var(--text-2)') : '';
+    return RECORD_ROW(r, `<span style="font-weight:500;flex:1;">${r.po}</span>${MONO(r.vendor||'')}${typeBadge}${statusBadge}${matBadge}${daysStr}`);
+  }).join('') : EMPTY('No active returns');
+
+  // ── Refill requests (active only) ──
+  const activeRefills = refills.filter(r => !r.done);
+  const refEl = document.getElementById('dash-refill');
+  if(refEl) refEl.innerHTML = activeRefills.length ? activeRefills.map(r =>
+    REFILL_ROW(r, `<span style="font-weight:500;flex:1;">${r.item.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>${r.location ? BADGE(r.location,'var(--surface-2)','var(--text-2)') : ''}`)
+  ).join('') : EMPTY('No refill requests pending ✓');
+
+  // ── To-dos due within 7 days OR starred ──
+  const sevenDaysOut = new Date(today); sevenDaysOut.setDate(today.getDate()+7);
+  const sevenDaysOutStr = sevenDaysOut.toISOString().slice(0,10);
+  const dueTodos = todos.filter(t =>
+    !t.done && (t.priority || (t.due && t.due <= sevenDaysOutStr))
+  ).sort((a,b) => {
+    if(a.priority && !b.priority) return -1;
+    if(!a.priority && b.priority) return 1;
+    if(a.due && b.due) return a.due.localeCompare(b.due);
+    if(a.due) return -1;
+    if(b.due) return 1;
+    return 0;
+  });
+
+  const todoEl = document.getElementById('dash-todos');
+  if(todoEl) todoEl.innerHTML = dueTodos.length ? dueTodos.map(t => {
+    const isOverdue = t.due && t.due < todayStr;
+    const isDueToday = t.due && t.due === todayStr;
+    const dueLabel = !t.due ? '' : isOverdue ? `Overdue · ${fmtDate(t.due)}` : isDueToday ? `Today` : `Due ${fmtDate(t.due)}`;
+    const star = t.priority ? '<span style="color:#D4930A;font-size:13px;">★</span>' : '';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px;">${star}<span style="flex:1;">${t.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>${dueLabel ? MONO(dueLabel) : ''}</div>`;
+  }).join('') : EMPTY('No to-dos due within 7 days ✓');
+}
+
+function toggleDarkMode() {
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('recv_darkmode', isDark ? '1' : '0');
+  document.getElementById('btn-darkmode').textContent = isDark ? '☽' : '☀';
+}
+
+// Apply saved preference immediately
+if(localStorage.getItem('recv_darkmode') === '1') {
+  document.body.classList.add('dark');
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('btn-darkmode');
+    if(btn) btn.textContent = '☽';
+  });
+}
+
+// ── To-do List ──────────────────────────────────────────────
+// ── Todos Supabase helpers ───────────────────────────────────
+const TODO_TABLE = `${SUPA_URL}/rest/v1/recv_todos`;
+
+let todos = []; // in-memory cache
+
+async function loadTodos() {
+  try {
+    const res = await fetch(`${TODO_TABLE}?select=*&order=id.desc`, { headers: HEADERS });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    todos = await res.json();
+    todos = todos.map(t => ({ priority: false, due: '', ...t }));
+  } catch(e) {
+    console.error('Todo load failed:', e);
+    todos = JSON.parse(localStorage.getItem('recv_todos') || '[]');
+  }
+  renderTodos();
+}
+
+async function upsertTodo(t) {
+  try {
+    await fetch(TODO_TABLE, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: t.id, text: t.text, done: t.done, priority: t.priority, due: t.due || null, added: t.added }),
+    });
+  } catch(e) { console.error('Todo upsert failed:', e); }
+}
+
+async function deleteTodoFromDB(id) {
+  try {
+    await fetch(`${TODO_TABLE}?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
+  } catch(e) { console.error('Todo delete failed:', e); }
+}
+
+function getTodos() { return todos; }
+function saveTodos(list) { todos = list; }
+
+let todoCompletedOpen = false;
+
+async function addTodo() {
+  const input = document.getElementById('todo-input');
+  const dueInput = document.getElementById('todo-due');
+  const text = input.value.trim();
+  if(!text) return;
+  const t = {
+    id: Date.now(),
+    text,
+    done: false,
+    priority: false,
+    due: dueInput.value || '',
+    added: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })
+  };
+  todos.unshift(t);
+  input.value = '';
+  dueInput.value = '';
+  renderTodos();
+  await upsertTodo(t);
+}
+
+async function toggleTodo(id) {
+  const todo = todos.find(t => t.id === id);
+  if(!todo) return;
+  todo.done = !todo.done;
+  if(todo.done) todo.priority = false;
+  renderTodos();
+  await upsertTodo(todo);
+}
+
+async function toggleTodoPriority(id) {
+  const todo = todos.find(t => t.id === id);
+  if(!todo) return;
+  todo.priority = !todo.priority;
+  renderTodos();
+  await upsertTodo(todo);
+}
+
+function toggleTodoCompleted() {
+  todoCompletedOpen = !todoCompletedOpen;
+  document.getElementById('todo-completed-list').classList.toggle('open', todoCompletedOpen);
+  document.getElementById('todo-completed-toggle').classList.toggle('open', todoCompletedOpen);
+}
+
+async function deleteTodo(id) {
+  if(!await confirmDialog('Remove this task?', 'Remove')) return;
+  todos = todos.filter(t => t.id !== id);
+  renderTodos();
+  await deleteTodoFromDB(id);
+}
+
+async function updateTodoDue(id, newDate) {
+  const todo = todos.find(t => t.id === id);
+  if(!todo) return;
+  todo.due = newDate;
+  renderTodos();
+  await upsertTodo(todo);
+}
+
+async function clearCompletedTodos() {
+  const done = todos.filter(t => t.done);
+  if(done.length === 0) { toast('No completed tasks to clear'); return; }
+  if(!await confirmDialog(`Clear ${done.length} completed task${done.length===1?'':'s'}?`, 'Clear')) return;
+  const ids = done.map(t => t.id);
+  todos = todos.filter(t => !t.done);
+  renderTodos();
+  try {
+    await fetch(`${TODO_TABLE}?id=in.(${ids.join(',')})`, { method: 'DELETE', headers: HEADERS });
+  } catch(e) { console.error('Clear todos failed:', e); }
+  toast(`${done.length} task${done.length===1?'':'s'} cleared`);
+}
+
+let editingTodoId = null;
+
+function startEditTodo(id) {
+  editingTodoId = id;
+  renderTodos();
+  setTimeout(() => {
+    const el = document.getElementById(`todo-edit-${id}`);
+    if(el) { el.focus(); el.select(); }
+  }, 0);
+}
+
+async function saveEditTodo(id) {
+  const el = document.getElementById(`todo-edit-${id}`);
+  if(!el) return;
+  const todo = todos.find(t => t.id === id);
+  if(!todo) return;
+  const newText = el.value.trim();
+  if(newText) todo.text = newText;
+  editingTodoId = null;
+  renderTodos();
+  if(newText) await upsertTodo(todo);
+}
+
+function cancelEditTodo() {
+  editingTodoId = null;
+  renderTodos();
+}
+
+function buildTodoCard(t, today) {
+  const isOverdue  = t.due && t.due < today && !t.done;
+  const isDueToday = t.due && t.due === today && !t.done;
+  const dueFmt = t.due ? fmtDate(t.due) : '';
+  const isEditing = editingTodoId === t.id;
+
+  let dueHtml = '';
+  if(!t.done) {
+    const dueColor = isOverdue ? 'var(--red)' : isDueToday ? 'var(--amber)' : 'var(--text-3)';
+    const dueLabel = isOverdue ? '⚠ Overdue · ' : isDueToday ? '⏰ Due today · ' : 'Due: ';
+    dueHtml = `<span style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:${dueColor}; font-family:var(--mono); font-weight:${isOverdue||isDueToday?'500':'400'};">
+      ${t.due ? dueLabel : ''}
+      <input type="date" value="${t.due||''}" onchange="updateTodoDue(${t.id}, this.value)"
+        title="Set due date"
+        style="height:20px; padding:0 4px; border:1px solid ${t.due?dueColor:'var(--border-strong)'}; border-radius:4px; background:transparent; font-family:var(--mono); font-size:11px; color:${t.due?dueColor:'var(--text-3)'}; cursor:pointer; width:${t.due?'118px':'100px'};">
+    </span>`;
+  } else if(t.due) {
+    dueHtml = `<span style="font-size:11px; color:var(--text-3); font-family:var(--mono); text-decoration:line-through;">Due ${dueFmt}</span>`;
+  }
+
+  const borderColor = t.priority ? 'rgba(212,147,10,0.3)' : isOverdue ? 'var(--red-bg)' : isDueToday ? 'var(--amber-bg)' : 'var(--border)';
+  const bgColor     = t.priority ? '#FFFBF0' : isOverdue ? 'var(--red-bg)' : isDueToday ? 'var(--amber-bg)' : 'var(--surface)';
+
+  const textHtml = isEditing
+    ? `<div style="display:flex; gap:6px; align-items:center; margin-bottom:2px;">
+        <input id="todo-edit-${t.id}" type="text" value="${t.text.replace(/"/g,'&quot;')}"
+          onkeydown="if(event.key==='Enter') saveEditTodo(${t.id}); if(event.key==='Escape') cancelEditTodo();"
+          style="flex:1; height:32px; padding:0 8px; border:1px solid var(--blue); border-radius:var(--radius); font-family:var(--font); font-size:14px; color:var(--text); background:var(--surface); outline:none; box-shadow:0 0 0 3px rgba(26,95,168,0.12);">
+        <button onclick="saveEditTodo(${t.id})" style="height:28px; padding:0 10px; background:var(--text); color:white; border:none; border-radius:var(--radius); font-family:var(--font); font-size:12px; cursor:pointer;">Save</button>
+        <button onclick="cancelEditTodo()" style="height:28px; padding:0 8px; border:1px solid var(--border-strong); border-radius:var(--radius); background:none; font-family:var(--font); font-size:12px; color:var(--text-2); cursor:pointer;">✕</button>
+      </div>`
+    : `<div style="font-size:14px; color:var(--text); line-height:1.5; ${t.done?'text-decoration:line-through; color:var(--text-3);':''} cursor:${t.done?'default':'pointer'};"
+         ${!t.done ? `onclick="startEditTodo(${t.id})" title="Click to edit"` : ''}
+       >${t.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+
+  return `<div style="display:flex; align-items:flex-start; gap:10px; padding:12px 16px; background:${bgColor}; border:1px solid ${borderColor}; border-radius:var(--radius-lg); opacity:${t.done?'0.5':'1'};">
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})" style="margin-top:3px; width:16px; height:16px; cursor:pointer; accent-color:var(--green); flex-shrink:0;">
+    <div style="flex:1; min-width:0;">
+      ${textHtml}
+      <div style="display:flex; gap:10px; align-items:center; margin-top:4px; flex-wrap:wrap;">
+        ${dueHtml}
+        <span style="font-size:11px; color:var(--text-3);">Added ${t.added}</span>
+      </div>
+    </div>
+    ${!t.done && !isEditing ? `<button onclick="toggleTodoPriority(${t.id})" title="${t.priority?'Remove priority':'Mark as priority'}" style="background:none; border:none; cursor:pointer; font-size:17px; line-height:1; color:${t.priority?'#D4930A':'#D0CCC6'}; padding:2px 2px; flex-shrink:0; transition:color 0.1s;">★</button>` : ''}
+    ${!isEditing ? `<button onclick="deleteTodo(${t.id})" style="background:none; border:none; cursor:pointer; color:var(--text-3); font-size:14px; padding:2px 4px; flex-shrink:0; line-height:1;" title="Remove">✕</button>` : ''}
+  </div>`;
+}
+
+function renderTodos() {
+  const todos = getTodos();
+  const now   = new Date();
+  const today = now.toISOString().slice(0,10);
+
+  // Date boundaries
+  const tomorrowDate = new Date(now); tomorrowDate.setDate(now.getDate()+1);
+  const tomorrowStr  = tomorrowDate.toISOString().slice(0,10);
+  const sevenOut     = new Date(now); sevenOut.setDate(now.getDate()+7);
+  const sevenOutStr  = sevenOut.toISOString().slice(0,10);
+
+  const active = todos.filter(t => !t.done);
+  const done   = todos.filter(t => t.done);
+
+  // Bucket active tasks
+  const buckets = {
+    priority: [],  // starred + overdue
+    today:    [],
+    tomorrow: [],
+    week:     [],
+    later:    [],
+    nodate:   [],
+  };
+
+  active.forEach(t => {
+    const isOverdue = t.due && t.due < today;
+    if(t.priority || isOverdue) { buckets.priority.push(t); return; }
+    if(!t.due)                  { buckets.nodate.push(t);   return; }
+    if(t.due === today)         { buckets.today.push(t);    return; }
+    if(t.due === tomorrowStr)   { buckets.tomorrow.push(t); return; }
+    if(t.due <= sevenOutStr)    { buckets.week.push(t);     return; }
+    buckets.later.push(t);
+  });
+
+  const sortByDue = list => [...list].sort((a,b) => {
+    if(a.due && b.due) return a.due.localeCompare(b.due);
+    if(a.due)  return -1;
+    if(b.due)  return 1;
+    return b.id - a.id;
+  });
+
+  const SECTION_DEFS = [
+    { key:'priority', label:'⭐ Priority & overdue', color:'#D4930A',        divColor:'rgba(212,147,10,0.2)' },
+    { key:'today',    label:'Due today',              color:'var(--amber)',    divColor:'var(--amber-bg)' },
+    { key:'tomorrow', label:'Due tomorrow',           color:'var(--blue)',     divColor:'var(--blue-bg)' },
+    { key:'week',     label:'Due within 7 days',      color:'var(--green)',    divColor:'var(--green-bg)' },
+    { key:'later',    label:'Later',                  color:'var(--text-3)',   divColor:'var(--surface-2)' },
+    { key:'nodate',   label:'No due date',            color:'var(--text-3)',   divColor:'var(--surface-2)' },
+  ];
+
+  const sectionsEl = document.getElementById('todo-sections');
+  const empty      = document.getElementById('todo-empty');
+  const doneSec    = document.getElementById('todo-completed-section');
+  const doneChip   = document.getElementById('todo-completed-count');
+  const doneEl     = document.getElementById('todo-completed-list');
+
+  if(!sectionsEl) return;
+
+  const totalActive = active.length;
+  empty.style.display = totalActive === 0 && done.length === 0 ? '' : 'none';
+
+  sectionsEl.innerHTML = SECTION_DEFS.map(def => {
+    const items = sortByDue(buckets[def.key]);
+    if(items.length === 0) return '';
+    return `<div style="margin-bottom:1.4rem;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <span style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:${def.color}; white-space:nowrap;">${def.label}</span>
+        <div style="flex:1; height:1px; background:${def.divColor};"></div>
+        <span style="font-size:11px; color:var(--text-3); font-family:var(--mono);">${items.length}</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        ${items.map(t => buildTodoCard(t, today)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Completed section
+  doneSec.style.display = done.length > 0 ? '' : 'none';
+  if(doneChip) doneChip.textContent = done.length;
+  if(doneEl) doneEl.innerHTML = [...done].reverse().map(t => buildTodoCard(t, today)).join('');
+}
+
+// Enter key support for todo input
+document.getElementById('todo-input')?.addEventListener('keydown', e => {
+  if(e.key === 'Enter') addTodo();
+});
+
+// ── Ideas panel ──────────────────────────────────────────────
+let ideasOpen = false;
+
+function toggleIdeas() {
+  ideasOpen = !ideasOpen;
+  const panel = document.getElementById('ideas-panel');
+  const overlay = document.getElementById('ideas-overlay');
+  panel.style.display = ideasOpen ? 'flex' : 'none';
+  overlay.style.display = ideasOpen ? 'block' : 'none';
+  document.getElementById('btn-ideas').style.color = ideasOpen ? 'var(--blue)' : 'var(--text-2)';
+  if(ideasOpen) renderIdeas();
+}
+
+function submitIdea() {
+  const text = document.getElementById('idea-input').value.trim();
+  if(!text) return;
+  const author = document.getElementById('idea-author').value.trim();
+  const ideas = getIdeas();
+  ideas.unshift({
+    id: Date.now(),
+    text,
+    author: author || 'Anonymous',
+    date: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }),
+    votes: 0,
+  });
+  localStorage.setItem('recv_ideas', JSON.stringify(ideas));
+  document.getElementById('idea-input').value = '';
+  renderIdeas();
+  toast('Idea added!');
+}
+
+function getIdeas() {
+  return JSON.parse(localStorage.getItem('recv_ideas') || '[]');
+}
+
+function voteIdea(id) {
+  const ideas = getIdeas();
+  const idea = ideas.find(x => x.id === id);
+  if(!idea) return;
+  const voted = JSON.parse(localStorage.getItem('recv_ideas_voted') || '[]');
+  if(voted.includes(id)) {
+    idea.votes = Math.max(0, idea.votes - 1);
+    localStorage.setItem('recv_ideas_voted', JSON.stringify(voted.filter(v => v !== id)));
+  } else {
+    idea.votes = (idea.votes || 0) + 1;
+    voted.push(id);
+    localStorage.setItem('recv_ideas_voted', JSON.stringify(voted));
+  }
+  localStorage.setItem('recv_ideas', JSON.stringify(ideas));
+  renderIdeas();
+}
+
+async function deleteIdea(id) {
+  if(!await confirmDialog('Remove this idea?', 'Remove')) return;
+  const ideas = getIdeas().filter(x => x.id !== id);
+  localStorage.setItem('recv_ideas', JSON.stringify(ideas));
+  renderIdeas();
+}
+
+function renderIdeas() {
+  const ideas = getIdeas();
+  const voted = JSON.parse(localStorage.getItem('recv_ideas_voted') || '[]');
+  const el = document.getElementById('ideas-list');
+  if(!el) return;
+  if(ideas.length === 0) {
+    el.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--text-3); font-size:13px;">No ideas yet — be the first!</div>`;
+    return;
+  }
+  const sorted = [...ideas].sort((a,b) => (b.votes||0) - (a.votes||0));
+  el.innerHTML = sorted.map(idea => {
+    const hasVoted = voted.includes(idea.id);
+    return `<div style="background:var(--surface-2); border-radius:var(--radius-lg); padding:12px 14px; border:1px solid var(--border);">
+      <div style="font-size:13px; color:var(--text); line-height:1.5; margin-bottom:8px;">${idea.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <div style="font-size:11px; color:var(--text-3);">${idea.author} · ${idea.date}</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button onclick="voteIdea(${idea.id})" style="height:26px; padding:0 10px; border:1px solid ${hasVoted?'var(--blue)':'var(--border-strong)'}; border-radius:20px; background:${hasVoted?'var(--blue-bg)':'var(--surface)'}; color:${hasVoted?'var(--blue)':'var(--text-2)'}; font-family:var(--font); font-size:12px; cursor:pointer; display:flex; align-items:center; gap:4px;">
+            👍 ${idea.votes||0}
+          </button>
+          <button onclick="deleteIdea(${idea.id})" style="height:26px; width:26px; border:1px solid var(--border-strong); border-radius:20px; background:none; color:var(--text-3); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('idea-input')?.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitIdea();
+});
+
+document.getElementById('date-chip').textContent = new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+// Apply button icon after DOM ready
+const _dm = document.getElementById('btn-darkmode');
+if(_dm && document.body.classList.contains('dark')) _dm.textContent = '☽';
+loadFromDB();
+</script>
+<!-- Ideas Panel -->
+<div id="ideas-panel" style="display:none; position:fixed; top:56px; right:0; bottom:0; width:380px; max-width:100vw; background:var(--surface); border-left:1px solid var(--border); box-shadow:-4px 0 20px rgba(0,0,0,0.1); z-index:150; display:none; flex-direction:column;">
+  <div style="padding:16px 18px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <div style="font-size:15px; font-weight:600;">💡 Team ideas</div>
+      <div style="font-size:12px; color:var(--text-3); margin-top:2px;">Suggestions for improving the dashboard</div>
+    </div>
+    <button onclick="toggleIdeas()" style="background:none; border:none; cursor:pointer; font-size:18px; color:var(--text-3); padding:4px; border-radius:var(--radius);">✕</button>
+  </div>
+  <div style="padding:14px 18px; border-bottom:1px solid var(--border);">
+    <textarea id="idea-input" placeholder="Type your idea or suggestion here…" style="width:100%; height:80px; padding:8px 10px; border:1px solid var(--border-strong); border-radius:var(--radius); font-family:var(--font); font-size:13px; color:var(--text); background:var(--surface); resize:none; line-height:1.5;"></textarea>
+    <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+      <input type="text" id="idea-author" placeholder="Your name (optional)" style="flex:1; height:34px; padding:0 10px; border:1px solid var(--border-strong); border-radius:var(--radius); font-family:var(--font); font-size:13px; color:var(--text); background:var(--surface);">
+      <button onclick="submitIdea()" style="height:34px; padding:0 14px; background:var(--text); color:white; border:none; border-radius:var(--radius); font-family:var(--font); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap;">Add idea</button>
+    </div>
+  </div>
+  <div id="ideas-list" style="flex:1; overflow-y:auto; padding:12px 18px; display:flex; flex-direction:column; gap:10px;"></div>
+</div>
+<div id="ideas-overlay" onclick="toggleIdeas()" style="display:none; position:fixed; inset:0; z-index:149; background:rgba(0,0,0,0.15);"></div>
+
+</body>
+</html>
